@@ -1,14 +1,16 @@
+<p align="center">
+  <img src="assets/images/hero-banner.svg" alt="ADS1299-Core-SDK — Open-source EEG acquisition and BCI research toolkit" width="100%">
+</p>
+
 # ADS1299-Core-SDK
 
-> ## Aiming to build the world's #1 open ADS1299 ecosystem
-> **From ADS1299 registers and portable MCU/FPGA interfaces to 8–64 channel systems, host tools, EEG analysis and BCI workflows — in one coherent repository.**
+> Open-source toolkit for EEG acquisition, signal processing and brain-computer interface (BCI) research.
 
-**ADS1299-Core-SDK** is an open engineering, research and learning ecosystem for the **Texas Instruments ADS1299** family of biopotential front ends.
+**ADS1299-Core-SDK** is an open engineering, research and learning toolkit centered on the **ADS1299 analog front-end**. It brings together device-control examples, embedded acquisition firmware, host-side tools, EEG analysis workflows and BCI research examples in one repository.
 
-The project is designed for students, researchers, embedded engineers, FPGA developers, neuroscience laboratories, BCI teams, medical-device R&D groups, educators, wearable-device teams and hardware companies that need a practical path from **ADS1299 hardware bring-up** to **reliable EEG acquisition, cross-device integration and BCI development**.
+The project is intended for students, researchers, embedded engineers, FPGA developers and educators exploring biosignal acquisition and BCI prototyping.
 
-> **Mission:** become the world's most comprehensive and useful open ADS1299 learning-and-development ecosystem in breadth, depth, reproducibility and educational value.  
-> **Quality rule:** roadmap breadth is never presented as verified support. A folder, platform name or marketing sentence is not counted as completion without working code, documentation and validation evidence.
+> **Project scope:** implementation and validation status vary by module. A roadmap item or directory is not, by itself, evidence of completed or verified support.
 
 ---
 
@@ -41,6 +43,10 @@ You do not need to understand the repository architecture first. Choose what you
 Many ADS1299 repositories solve only one layer: one driver, one MCU, one board, one serial script, or one research demo.
 
 **ADS1299-Core-SDK is being built as a full-stack ADS1299 ecosystem.**
+
+<p align="center">
+  <img src="assets/images/system-architecture.svg" alt="ADS1299-Core-SDK reference system architecture" width="100%">
+</p>
 
 ```text
 ADS1299 silicon / analog front end
@@ -159,7 +165,6 @@ Reference entry points:
 - **STMicroelectronics** → `firmware/mcu/01_STMicroelectronics/STM32F407/`
 - **Espressif** → `firmware/mcu/02_Espressif/ESP32S3/`
 - **NXP** → `firmware/mcu/03_NXP/MIMXRT1062/`
-- **Texas Instruments** → `firmware/mcu/04_TexasInstruments/MSPM0G3507/`
 - **Nordic** → `firmware/mcu/07_Nordic/nRF52840/`
 - **Raspberry Pi** → `firmware/mcu/10_RaspberryPi/RP2040/`
 
@@ -189,7 +194,7 @@ Major areas include:
 - 24-bit two's-complement decoding;
 - ADC-code to voltage / microvolt conversion helpers.
 
-The current Texas Instruments ADS1299 datasheet remains the electrical, timing and register authority.
+The current ADS1299 datasheet remains the electrical, timing and register authority.
 
 ---
 
@@ -217,7 +222,7 @@ See [`docs/MULTI_ADS1299_SPI_ARCHITECTURE.md`](docs/MULTI_ADS1299_SPI_ARCHITECTU
 
 The controller ecosystem targets representative projects for major global platforms such as:
 
-**STM32 · GD32 · CH32 · ESP32 · nRF52/nRF53 · RP2040/RP2350 · NXP · Renesas · TI MCU · Infineon/PSoC · Silicon Labs · Microchip · HC32 · AT32 · MM32 · N32 · PY32 · APM32 · STC · AVR**
+**STM32 · GD32 · CH32 · ESP32 · nRF52/nRF53 · RP2040/RP2350 · NXP · Renesas · Infineon/PSoC · Silicon Labs · Microchip · HC32 · AT32 · MM32 · N32 · PY32 · APM32 · STC · AVR**
 
 The MCU tree currently contains **185 target directories**: the original **85 maintained MCU/SoC/DSP packages** plus **100 Planned 101–200 extensions**.
 
@@ -411,9 +416,9 @@ If you find a mistake, unclear explanation, unsupported assumption or platform i
 
 ---
 
-## World-scale project ambition
+## Project direction
 
-Our explicit engineering target is to make **ADS1299-Core-SDK the world's #1 open ADS1299 ecosystem** in overall completeness and practical usefulness.
+Our engineering target is to make ADS1299-Core-SDK a useful, well-documented and verifiable open development resource for ADS1299-based EEG and BCI projects.
 
 The target is not defined by repository size alone. It is defined by whether one public project can connect the complete chain:
 
@@ -421,7 +426,7 @@ The target is not defined by repository size alone. It is defined by whether one
 
 That combination is the project's identity.
 
-Until public breadth, validation coverage and community adoption objectively support an unconditional ranking claim, **“world's #1” is presented as the project's explicit mission and engineering target rather than an unverified fact**. The way to earn that position is straightforward: deeper code, more real complete projects, better documentation, more hardware evidence and a community that can reproduce the work.
+Progress is measured through working code, documented interfaces, validation evidence, reproducible workflows and community contributions—not unsupported rankings.
 
 ---
 
@@ -505,3 +510,12 @@ For student-support, academic collaboration, sponsorship or related inquiries:
 
 - **Gmail:** yuguoyu520@gmail.com
 - **Email:** yuguoyu123456@126.com
+
+---
+
+## Project preview artwork
+
+The standalone social-preview graphic is available for repository sharing and project announcements:
+
+[View social-preview.svg](assets/images/social-preview.svg)
+
