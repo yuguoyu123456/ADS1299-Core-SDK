@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/hero-banner.svg" alt="ADS1299-Core-SDK — Open-source EEG acquisition and BCI research toolkit" width="100%">
+  <img src="assets/images/homepage/01-hero.svg" alt="Conceptual ADS1299 chip and project overview" width="100%">
 </p>
 
 # ADS1299-Core-SDK
@@ -36,6 +36,10 @@ You do not need to understand the repository architecture first. Choose what you
 | Find validation rules and deeper engineering docs | [`docs/`](docs/) |
 | Use public datasets with the examples | [`datasets/`](datasets/) |
 
+<p align="center">
+  <img src="assets/images/homepage/02-first-signal.svg" alt="First bench checks: connect, read device ID and verify the internal test signal" width="100%">
+</p>
+
 ---
 
 ## Why this repository exists
@@ -45,7 +49,7 @@ Many ADS1299 repositories solve only one layer: one driver, one MCU, one board, 
 **ADS1299-Core-SDK is being built as a full-stack ADS1299 ecosystem.**
 
 <p align="center">
-  <img src="assets/images/system-architecture.svg" alt="ADS1299-Core-SDK reference system architecture" width="100%">
+  <img src="assets/images/homepage/03-signal-path.svg" alt="Conceptual stack from acquisition and decoding through transport and analysis" width="100%">
 </p>
 
 ```text
@@ -172,6 +176,10 @@ Reference entry points:
 
 ## ADS1299 device layer
 
+<p align="center">
+  <img src="assets/images/homepage/04-device-driver.svg" alt="Portable C driver operations and platform callbacks" width="100%">
+</p>
+
 The portable C driver is located at:
 
 **[`firmware/core_driver/ads1299/`](firmware/core_driver/ads1299/)**
@@ -200,6 +208,10 @@ The current ADS1299 datasheet remains the electrical, timing and register author
 
 ## Multi-ADS1299 / 64-channel architecture
 
+<p align="center">
+  <img src="assets/images/homepage/05-multi-device.svg" alt="Reference SPI bus and separate chip selects for two devices" width="100%">
+</p>
+
 For 16/32/64-channel systems, the project-default architecture is **standard multi-device SPI with an independent chip-select for every ADS1299**, rather than making daisy-chain mode the normal design.
 
 Typical shared signals:
@@ -219,6 +231,10 @@ See [`docs/MULTI_ADS1299_SPI_ARCHITECTURE.md`](docs/MULTI_ADS1299_SPI_ARCHITECTU
 ---
 
 ## Global MCU and FPGA roadmap
+
+<p align="center">
+  <img src="assets/images/homepage/06-mcu-fpga.svg" alt="MCU firmware and FPGA reference paths" width="100%">
+</p>
 
 The controller ecosystem targets representative projects for major global platforms such as:
 
@@ -315,6 +331,10 @@ See **[`integrations/README.md`](integrations/README.md)** for the full roadmap 
 
 ## PC tools and common data protocol
 
+<p align="center">
+  <img src="assets/images/homepage/07-host-packets.svg" alt="Fields in the draft SDK host packet" width="100%">
+</p>
+
 All controllers should present the same logical data format to upper software layers whenever practical.
 
 PC-side tools live in [`pc_tools/`](pc_tools/), while the firmware packet encoder is shared from [`firmware/common/data_packet/`](firmware/common/data_packet/).
@@ -324,6 +344,10 @@ The common packet includes sequence and integrity information so dropped frames 
 ---
 
 ## EEG analysis: Python, MATLAB and R
+
+<p align="center">
+  <img src="assets/images/homepage/08-eeg-workflow.svg" alt="EEG workflow from inspection to preprocessing and features" width="100%">
+</p>
 
 [`eeg_analysis/`](eeg_analysis/) is intended to become a readable learning and research toolkit rather than a collection of disconnected scripts.
 
@@ -348,6 +372,10 @@ The goal is to let a beginner understand the method while still providing a path
 ---
 
 ## BCI: from ADS1299 acquisition to brain-computer interface
+
+<p align="center">
+  <img src="assets/images/homepage/09-bci-examples.svg" alt="SSVEP, motor imagery and P300 research examples" width="100%">
+</p>
 
 BCI is a **first-class core layer** of this project, not an afterthought.
 
@@ -390,6 +418,10 @@ The long-term objective is unusual for an ADS1299 repository: a reproducible pat
 ---
 
 ## Quality policy
+
+<p align="center">
+  <img src="assets/images/homepage/10-validation.svg" alt="Reference, build evidence and bench evidence" width="100%">
+</p>
 
 This repository values **correctness, reproducibility and clear documentation more than folder count**.
 
