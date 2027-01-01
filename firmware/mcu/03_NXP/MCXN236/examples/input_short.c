@@ -17,7 +17,7 @@ int main(void)
     if (ads1299_init(&dev, &port) != ADS1299_OK) return 12;
     if (ads1299_hardware_reset(&dev) != ADS1299_OK) return 20;
     if (ads1299_sdatac(&dev) != ADS1299_OK) return 21;
-    if (ads1299_configure_input_short(&dev, ADS1299_GAIN_24) != ADS1299_OK)
+    if (ads1299_configure_input_short_test(&dev, ADS1299_GAIN_24) != ADS1299_OK)
         return 40;
     if (ads1299_rdatac(&dev) != ADS1299_OK) return 41;
     if (ads1299_start(&dev) != ADS1299_OK) return 42;

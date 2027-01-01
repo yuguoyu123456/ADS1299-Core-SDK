@@ -16,14 +16,14 @@ static int fake_spi(void *user, const uint8_t *tx, uint8_t *rx, size_t len)
     return 0;
 }
 
-static void fake_write(void *user, int pin, int level)
+static void fake_write(void *user, ads1299_platform_pin_t pin, int level)
 {
     (void)user;
     (void)pin;
     (void)level;
 }
 
-static int fake_read(void *user, int pin)
+static int fake_read(void *user, ads1299_platform_pin_t pin)
 {
     (void)user;
     (void)pin;

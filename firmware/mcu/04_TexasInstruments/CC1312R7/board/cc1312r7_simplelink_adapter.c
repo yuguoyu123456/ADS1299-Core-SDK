@@ -53,21 +53,52 @@ static int simplelink_spi_transfer(void *user,
     return SPI_transfer(ctx->spi, &transaction) ? 0 : -1;
 }
 
-static int simplelink_pin_write(void *user, uint32_t pin, int level)
+static int simplelink_resolve_pin(const cc1312r7_ads1299_board_config_t *cfg,
+                                  ads1299_platform_pin_t pin,
+                                  uint_least8_t *out_gpio)
 {
-    (void)user;
-    GPIO_write(pin, level ? 1u : 0u);
+    cc1312r7_board_resource_t raw = CC1312R7_BOARD_RESOURCE_UNASSIGNED;
+
+    if (cfg == NULL || out_gpio == NULL) {
+        return -1;
+    }
+    switch (pin) {
+        case ADS1299_PIN_CS:    raw = cfg->pin_cs;    break;
+        case ADS1299_PIN_RESET: raw = cfg->pin_reset; break;
+        case ADS1299_PIN_PWDN:  raw = cfg->pin_pwdn;  break;
+        case ADS1299_PIN_START: raw = cfg->pin_start; break;
+        case ADS1299_PIN_DRDY:  raw = cfg->pin_drdy;  break;
+        default:                return -1;
+    }
+    if (raw == CC1312R7_BOARD_RESOURCE_UNASSIGNED || raw < 0) {
+        return -1;
+    }
+    *out_gpio = (uint_least8_t)raw;
     return 0;
 }
 
-static int simplelink_pin_read(void *user, uint32_t pin, int *level)
+static void simplelink_pin_write(void *user, ads1299_platform_pin_t pin, int level)
 {
-    (void)user;
-    if (level == NULL) {
-        return -1;
+    cc1312r7_ads1299_simplelink_context_t *ctx =
+        (cc1312r7_ads1299_simplelink_context_t *)user;
+    uint_least8_t gpio = 0u;
+
+    if (ctx == NULL || simplelink_resolve_pin(&ctx->cfg, pin, &gpio) != 0) {
+        return;
     }
-    *level = GPIO_read(pin) ? 1 : 0;
-    return 0;
+    GPIO_write(gpio, level ? 1u : 0u);
+}
+
+static int simplelink_pin_read(void *user, ads1299_platform_pin_t pin)
+{
+    cc1312r7_ads1299_simplelink_context_t *ctx =
+        (cc1312r7_ads1299_simplelink_context_t *)user;
+    uint_least8_t gpio = 0u;
+
+    if (ctx == NULL || simplelink_resolve_pin(&ctx->cfg, pin, &gpio) != 0) {
+        return 1;
+    }
+    return GPIO_read(gpio) ? 1 : 0;
 }
 
 static void simplelink_delay_us(void *user, uint32_t delay_us)
