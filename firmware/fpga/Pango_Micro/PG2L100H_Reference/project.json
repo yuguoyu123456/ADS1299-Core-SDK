@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Pango_Micro/PG2L100H_Reference",
+  "vendor": "Pango Micro (紫光同创)",
+  "family": "Logos-2 PG2L100H",
+  "tool": "Pango Design Suite (PDS)",
+  "constraint": "constraints/pins.fdc",
+  "status": "Reference",
+  "selection_reason": "紫光同创 28nm 100K LUT Logos-2 热门国产大容量 FPGA",
+  "official_source": "https://www.pangomicro.com/product/logos2.html"
+}

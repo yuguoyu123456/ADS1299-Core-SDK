@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Fudan_Micro/FMQL_Reference",
+  "vendor": "Fudan Micro (复旦微电子)",
+  "family": "FMQL45T PSOC",
+  "tool": "Procise / FMQL SDK",
+  "constraint": "constraints/pins.xdc",
+  "status": "Reference",
+  "selection_reason": "复旦微国产异构 ARM+FPGA PSOC 标杆型号，广泛应用于工业医疗与高可靠设备",
+  "official_source": "https://www.fmsh.com/product/fpga"
+}

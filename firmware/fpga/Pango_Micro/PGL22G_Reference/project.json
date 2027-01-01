@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Pango_Micro/PGL22G_Reference",
+  "vendor": "Pango Micro (紫光同创)",
+  "family": "Logos PGL22G",
+  "tool": "Pango Design Suite (PDS)",
+  "constraint": "constraints/pins.fdc",
+  "status": "Reference",
+  "selection_reason": "紫光同创主力高出货量国产 22K LUT FPGA，高校与工业界极常见",
+  "official_source": "https://www.pangomicro.com/product/logos.html"
+}

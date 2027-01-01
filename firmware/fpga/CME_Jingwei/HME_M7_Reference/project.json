@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "CME_Jingwei/HME_M7_Reference",
+  "vendor": "CME Jingwei (京微齐力)",
+  "family": "HME-M7",
+  "tool": "Primace EDA",
+  "constraint": "constraints/pins.pdc",
+  "status": "Reference",
+  "selection_reason": "京微齐力国产异构可编程 SoC（FPGA + MCU/RISC-V），面向嵌入式智能采集",
+  "official_source": "http://www.capital-micro.com/"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Pango_Micro/PGL50H_Reference",
+  "vendor": "Pango Micro (紫光同创)",
+  "family": "Logos PGL50H",
+  "tool": "Pango Design Suite (PDS)",
+  "constraint": "constraints/pins.fdc",
+  "status": "Reference",
+  "selection_reason": "紫光同创热门 50K LUT 国产中端 FPGA，带高速收发器与 DSP 资源",
+  "official_source": "https://www.pangomicro.com/product/logos.html"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Gowin/GW1NSR_Reference",
+  "vendor": "Gowin (高云半导体)",
+  "family": "LittleBee GW1NSR-4C",
+  "tool": "Gowin EDA",
+  "constraint": "constraints/pins.cst",
+  "status": "Reference",
+  "selection_reason": "高云小蜜蜂系列内置 Cortex-M3 硬核与 PSRAM（Tang Nano 4K 等热门开发板）",
+  "official_source": "https://www.gowinsemi.com/en/product/detail/47/"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Anlogic/PH1A_Reference",
+  "vendor": "Anlogic (安路科技)",
+  "family": "PHOENIX PH1A90",
+  "tool": "Anlogic Tang Dynasty (TD)",
+  "constraint": "constraints/pins.adc",
+  "status": "Reference",
+  "selection_reason": "安路科技 28nm 凤凰系列国产高性能 FPGA，适合多片高速 EEG 同步采集",
+  "official_source": "https://www.anlogic.com/prod_view.aspx?TypeId=69&Id=236"
+}

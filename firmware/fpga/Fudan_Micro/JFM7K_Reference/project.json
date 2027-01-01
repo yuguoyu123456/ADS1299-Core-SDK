@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Fudan_Micro/JFM7K_Reference",
+  "vendor": "Fudan Micro (复旦微电子)",
+  "family": "JFM7K325T",
+  "tool": "Procise EDA",
+  "constraint": "constraints/pins.xdc",
+  "status": "Reference",
+  "selection_reason": "复旦微 28nm 大容量国产 K7 级 FPGA，支持多通道高速并行 DSP 处理",
+  "official_source": "https://www.fmsh.com/product/fpga"
+}

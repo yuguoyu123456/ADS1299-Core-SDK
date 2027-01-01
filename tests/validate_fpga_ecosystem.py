@@ -33,15 +33,20 @@ def main() -> None:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifests.append((manifest_path.parent, data))
 
-    if len(manifests) != 15:
-        errors.append(f"expected 15 FPGA packages, found {len(manifests)}")
-    ranks = [data.get("rank") for _, data in manifests]
+    ranked = [(p, d) for p, d in manifests if d.get("catalog_scope") != "china_popular"]
+    extensions = [(p, d) for p, d in manifests if d.get("catalog_scope") == "china_popular"]
+
+    if len(ranked) != 15:
+        errors.append(f"expected 15 ranked FPGA packages, found {len(ranked)}")
+    ranks = [data.get("rank") for _, data in ranked]
     if sorted(ranks) != list(range(71, 86)):
         errors.append(f"FPGA ranks must be exactly 71..85, got {sorted(ranks)}")
 
+    ordered = sorted(ranked, key=lambda item: item[1]["rank"]) + sorted(
+        extensions, key=lambda item: item[1].get("path", "")
+    )
     reference_hashes: dict[str, str] = {}
-    for index, (package, manifest) in enumerate(sorted(
-            manifests, key=lambda item: item[1]["rank"])):
+    for index, (package, manifest) in enumerate(ordered):
         relative_package = package.relative_to(FPGA).as_posix()
         if manifest.get("path") != relative_package or manifest.get("domain") != "fpga":
             errors.append(f"manifest path/domain mismatch: {relative_package}")
@@ -77,7 +82,10 @@ def main() -> None:
 
     if errors:
         raise SystemExit("\n".join(errors))
-    print("FPGA ecosystem OK: 15 ranked reference packages, shared RTL and clean layering")
+    print(
+        f"FPGA ecosystem OK: {len(ranked)} ranked + {len(extensions)} domestic extension "
+        f"reference packages, shared RTL and clean layering"
+    )
 
 
 if __name__ == "__main__":

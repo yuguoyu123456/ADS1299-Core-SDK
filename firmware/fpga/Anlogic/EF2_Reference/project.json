@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Anlogic/EF2_Reference",
+  "vendor": "Anlogic (安路科技)",
+  "family": "ELF2 EF2L45",
+  "tool": "Anlogic Tang Dynasty (TD)",
+  "constraint": "constraints/pins.adc",
+  "status": "Reference",
+  "selection_reason": "安路科技超高性价比国产低成本 FPGA，内置 ARM Cortex-M3 硬核",
+  "official_source": "https://www.anlogic.com/prod_view.aspx?TypeId=10&Id=168"
+}

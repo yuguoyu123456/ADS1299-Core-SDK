@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "domain": "fpga",
+  "catalog_scope": "china_popular",
+  "path": "Gowin/GW5A_Reference",
+  "vendor": "Gowin (高云半导体)",
+  "family": "Arora-V GW5A-25K/60K/138K",
+  "tool": "Gowin EDA",
+  "constraint": "constraints/pins.cst",
+  "status": "Reference",
+  "selection_reason": "高云 22nm Arora-V 爆款系列（Tang Primer 25K / Tang Mega 60K/138K）",
+  "official_source": "https://www.gowinsemi.com/en/product/detail/68/"
+}
