@@ -462,6 +462,12 @@ jobs:
                   test -f "$target_dir/mcux_adapter/ads1299_lpc55_hal.h"
                   continue
                   ;;
+                */03_NXP/MIMXRT1021/tests/test_board_contract.c|*/03_NXP/MIMXRT1042/tests/test_board_contract.c|*/03_NXP/MIMXRT1062/tests/test_board_binding_contract.c)
+                  # These NXP i.MX RT contract tests intentionally include MCUXpresso
+                  # SDK headers (fsl_gpio.h / fsl_lpspi.h) via board/mcux_adapter.
+                  test -f "$target_dir/board/board_ads1299_binding.h"
+                  continue
+                  ;;
                 */04_TexasInstruments/TM4C1294/tests/test_vendor_ssi.c)
                   # This test intentionally consumes genuine TivaWare SSI/GPIO headers
                   # and links the real driverlib sources in its dedicated ARM/Unicorn

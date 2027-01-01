@@ -10,7 +10,7 @@
 
 _Static_assert(sizeof(((ads1299_frame_t *)0)->status) == 3u,
                "ADS1299 frame status must remain three bytes");
-_Static_assert(sizeof(((ads1299_frame_t *)0)->ch) / sizeof(((ads1299_frame_t *)0)->ch[0]) == 8u,
+_Static_assert(sizeof(((ads1299_frame_t *)0)->channel) / sizeof(((ads1299_frame_t *)0)->channel[0]) == 8u,
                "ADS1299-8 frame must expose eight channels");
 
 static int (*const stream_pop_contract)(ads1299_frame_t *) = ads1299_stream_try_pop;
