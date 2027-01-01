@@ -1,43 +1,40 @@
 <p align="center">
-  <img src="../assets/images/cartoon/02-bringup-adventure.jpg" alt="5-Step ADS1299 Hardware Bring-Up Adventure" width="100%">
+  <img src="../assets/images/cartoon/02-bringup-adventure.jpg" alt="Five-step ADS1299 hardware bring-up sequence" width="100%">
 </p>
 
-# Start Here
+# Getting Started
 
-Welcome to ADS1299-Core-SDK.
+Follow this order when bringing up ADS1299 for the first time:
 
-If this is your first visit, use this learning path in order:
+1. **Check the hardware** — review power rails (`AVDD`/`AVSS`/`DVDD`/`VCAP1`), SPI Mode 1 (`CPOL=0, CPHA=1`), and pin assignments in [`hardware/ads1299_core_module/`](../hardware/ads1299_core_module/).
+2. **Start with one chip** — bring up a single 8-channel ADS1299 before attempting 16–64 channel scaling.
+3. **Read the device ID (`probe_id.c`)** — verify reset, `SDATAC`, and `ID` readback (`0x3E` / `0x3D` / `0x3C`).
+4. **Run the internal test signal (`internal_test.c`)** — confirm digital frame capture across all active channels without electrodes.
+5. **Check shorted-input noise (`input_short.c`)** — verify baseline noise floor before connecting analog leads.
+6. **Stream canonical 49-byte packets** — decode and inspect with [`pc_tools/`](../pc_tools/).
+7. **Analyze EEG and build BCI pipelines** — continue into [`eeg_analysis/`](../eeg_analysis/) and [`bci/`](../bci/).
 
-1. **Understand the hardware** — read the ADS1299 basics and the module pinout.
-2. **Connect one ADS1299** — start with a single 8-channel device.
-3. **Read the device ID** — prove SPI, CS, RESET and power are correct.
-4. **Run the internal test signal** — verify the full ADS1299 digital acquisition path without electrodes.
-5. **Stream eight channels to a PC** — use the common packet format and PC tools.
-6. **Record a first EEG signal** — only after the internal-test and noise checks pass.
-7. **Continue to EEG analysis and BCI** — use `eeg_analysis/` and `bci/`.
+## Offline Verification (No Hardware Needed)
 
-## Try a complete demo in 10 seconds (no hardware needed)
-
-Every single MCU (210 models), FPGA (25 models), and Rockchip Linux SBC (6 models) includes an executable end-to-end demo:
+Run the synthetic dataset generator, offline packet inspector, and full 241-target demo suite directly on a host machine:
 
 ```bash
-# 1. Generate a synthetic 49-byte ADS1299 alpha-wave dataset and inspect it
 python3 datasets/eeg/generate_synthetic_ads1299_dataset.py --paradigm alpha --seconds 4 --out-prefix /tmp/alpha
 python3 pc_tools/python/packet_replay.py /tmp/alpha.bin --summary
-
-# 2. Run all 241 MCU, FPGA (Icarus Verilog), and Rockchip Linux full demos
 python3 tests/validate_all_full_demos.py
 ```
 
-## Where should I click?
+## Quick Directory Links
 
-- I have an STM32 / ESP32 / GD32 / CH32 / HPMicro / RP2040 / other MCU → `firmware/mcu/` (210 models)
-- I use FPGA (Xilinx / Intel / Lattice / Pango / Gowin / Anlogic / Fudan / CME) → `firmware/fpga/` (25 models)
-- I use a Rockchip Linux SBC (`RK3288` ~ `RK3588`) → `firmware/linux_compute/Rockchip/` (6 models)
-- I want the ADS1299 driver API → `firmware/core_driver/ads1299/`
-- I want UART / USB / BLE / Wi-Fi / Ethernet / LSL streaming → `firmware/transport/`
-- I want PC recording / replay / plotting → `pc_tools/`
-- I want EEG filtering / PSD / ERP → `eeg_analysis/`
-- I want SSVEP / motor imagery / P300 → `bci/`
-- I want multi-ADS1299 / 64-channel hardware guidance → `hardware/` and `docs/`
-- I want synthetic or public EEG/BCI datasets → `datasets/`
+| Task | Directory |
+|---|---|
+| MCU / RISC-V firmware (210 targets) | [`firmware/mcu/`](../firmware/mcu/) |
+| FPGA Verilog RTL & demos (25 targets) | [`firmware/fpga/`](../firmware/fpga/) |
+| Rockchip Linux SBC userspace (`RK3288`–`RK3588`) | [`firmware/linux_compute/`](../firmware/linux_compute/) |
+| Shared ADS1299 C driver API | [`firmware/core_driver/ads1299/`](../firmware/core_driver/ads1299/) |
+| UART / USB / BLE / Wi-Fi / Ethernet / LSL transports | [`firmware/transport/`](../firmware/transport/) |
+| PC decoding, replay, CSV recording & live plot | [`pc_tools/`](../pc_tools/) |
+| EEG filtering, PSD, ERP (Python / MATLAB / R) | [`eeg_analysis/`](../eeg_analysis/) |
+| SSVEP, Motor Imagery & P300 BCI | [`bci/`](../bci/) |
+| Synthetic & public EEG/BCI datasets | [`datasets/`](../datasets/) |
+| Multi-ADS1299 16–64CH hardware specs | [`hardware/`](../hardware/) · [`docs/`](../docs/) |

@@ -4,40 +4,30 @@
 
 # Firmware
 
-Host-link communication is isolated in [`transport/`](transport/). MCU ports
-only adapt SPI, GPIO, DRDY and timing; they must not own UART, USB, BLE, Wi-Fi,
-Ethernet or LSL protocol policy.
+All embedded, FPGA, and Linux userspace acquisition code lives under `firmware/`.
 
-All embedded acquisition code lives here.
+## Three-Layer Architecture
 
-## Three-layer rule
+| Directory | Responsibility |
+|---|---|
+| [`core_driver/ads1299/`](core_driver/ads1299/) | Hardware-independent ADS1299-4/6/8 register, command, BIAS, lead-off, and frame decoding logic |
+| [`common/data_packet/`](common/data_packet/) | Canonical 49-byte CRC-16/CCITT packet encoder and decoder |
+| [`transport/`](transport/) | Non-blocking transport contract plus UART, USB, BLE, Wi-Fi, Ethernet, and LSL adapters |
+| [`mcu/`](mcu/) | 210 MCU & RISC-V targets (`ads1299_port/`, board configs/bindings, SDK adapters, progressive examples, `*_full_demo.c`) |
+| [`fpga/`](fpga/) | 25 Verilog FPGA packages (SPI Mode-1 master, frame parser, 49-byte CRC-16 UART top-level demo, testbenches) |
+| [`linux_compute/`](linux_compute/) | 6 Rockchip Linux SBCs (`RK3288`–`RK3588`) `spidev`/`gpiochip` drivers, contract tests, and CLI demos |
 
-- `core_driver/` — controller-independent ADS1299 code shared by every platform.
-- `mcu/` — thin MCU hardware ports, minimum examples and integration records.
-- `fpga/` — vendor-neutral RTL interfaces, constraint templates and testbenches.
-- `common/` — shared embedded utilities such as the packet encoder.
-- `transport/` — callback-based UART/USB/BLE/network transport boundary.
+ADS1299 register definitions and acquisition policy exist **only** in `core_driver/ads1299/`. MCU ports own SPI, GPIO, DRDY, and microsecond delay callbacks; FPGA RTL transports bytes and parses frames; transport backends move encoded packets without touching ADS1299 registers.
 
-ADS1299 register, command, field and configuration behavior must exist only in
-`core_driver/ads1299`. MCU ports own SPI/GPIO/DRDY/delay callbacks; FPGA RTL
-transports opaque bytes and parses frames. Examples only demonstrate the call
-sequence. Vendor SDKs, startup files, linker scripts and generated middleware
-remain external.
+## Validation Status Vocabulary
 
-## Platform quality levels
+- `Planned` — structured directory, port contract, and host-verified demo; target vendor-SDK build pending.
+- `Reference` — vendor-neutral RTL or reference integration with simulation/host verification.
+- `Compiles` — clean build verified with the documented vendor toolchain.
+- `Bench-tested` — verified on real ADS1299 hardware.
+- `24h-tested` — continuous 24-hour capture verified with loss and CRC statistics.
 
-- **Planned** — roadmap only.
-- **Reference / Example / Compatible** — increasing integration maturity with
-  no implied clean build.
-- **Compiles** — a documented clean toolchain build exists.
-- **Bench-tested** — real ADS1299 hardware verified.
-- **24h-tested** — long-duration acquisition verified.
-
-Every visible target must have complete maintenance metadata and an honest
-status. A `Reference` port template is allowed; an empty directory or invented
-hardware/build result is not.
-
-## Maintainer checks
+## Maintainer Checks
 
 ```bash
 python3 tests/validate_mcu_catalog.py
@@ -47,16 +37,4 @@ python3 tests/validate_mcu_bindings.py
 python3 tests/validate_all_full_demos.py
 ```
 
-Cross-platform edits are maintained through the generators under `tools/`
-(`maintain_ads1299_ecosystem.py`, `add_china_popular_targets.py`,
-`upgrade_mcu_templates.py`, `generate_full_demos.py`), keeping all **210 MCU/RISC-V**
-targets, **25 FPGA** packages (15 ranked + 10 domestic extensions), **6 Rockchip
-Linux** targets, and **6 transport backends** consistent without drift.
-The continuous rank index is `ecosystem_catalog.json` / `ECOSYSTEM_100.md`.
-
-## Linux 算力板扩展入口
-
-[linux_compute/](linux_compute/README.md) 独立维护 Rockchip 等 Linux 算力板的
-ADS1299 接入实现（`RK3288`、`RK3399`、`RK3566`、`RK3568`、`RK3576`、`RK3588`），
-与 `mcu/`、`fpga/` 并列，每款均包含 Linux spidev/gpiochip 驱动、`board_config.h`
-契约单测与完整命令行采集/仿真示例 `ads1299_linux_demo.c`。
+Cross-platform catalog definitions live in [`ecosystem_catalog.json`](ecosystem_catalog.json) / [`ECOSYSTEM_100.md`](ECOSYSTEM_100.md), [`mcu/catalog_101_200.json`](mcu/catalog_101_200.json), [`mcu/catalog_china_popular.json`](mcu/catalog_china_popular.json), and [`fpga/catalog_china_popular.json`](fpga/catalog_china_popular.json).
