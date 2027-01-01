@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/06-eeg-bci-lab.jpg" alt="SSVEP, Motor Imagery and P300 BCI Paradigms" width="100%">
+</p>
+
 # BCI — Brain-Computer Interface Workflows
 
 This folder sits above the ADS1299 acquisition and EEG-analysis layers. It is organized by **BCI paradigm first**, with reusable classifiers and mathematical methods separated into `common_methods/`.

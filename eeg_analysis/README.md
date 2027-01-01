@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/06-eeg-bci-lab.jpg" alt="EEG Signal Analysis in Python, MATLAB and R" width="100%">
+</p>
+
 # EEG Analysis
 
 This folder is the signal-analysis layer above ADS1299 acquisition. The goal is to provide a readable path from raw ADC samples to reproducible EEG quality checks, preprocessing, spectral analysis, ERP workflows, connectivity, features and later BCI pipelines.

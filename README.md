@@ -1,492 +1,225 @@
 <p align="center">
-  <img src="assets/images/homepage/01-hero.svg" alt="Conceptual ADS1299 chip and project overview" width="100%">
+  <img src="assets/images/cartoon/01-hero.jpg" alt="ADS1299-Core-SDK — Open-Source Full-Stack EEG & BCI Toolkit" width="100%">
 </p>
 
-# ADS1299-Core-SDK
-
-> Open-source toolkit for EEG acquisition, signal processing and brain-computer interface (BCI) research.
-
-**ADS1299-Core-SDK** is an open engineering, research and learning toolkit centered on the **ADS1299 analog front-end**. It brings together device-control examples, embedded acquisition firmware, host-side tools, EEG analysis workflows and BCI research examples in one repository.
-
-The project is intended for students, researchers, embedded engineers, FPGA developers and educators exploring biosignal acquisition and BCI prototyping.
-
-> **Project scope:** implementation and validation status vary by module. A roadmap item or directory is not, by itself, evidence of completed or verified support.
-
----
-
-## Start here
-
-If this is your first visit, open **[`getting_started/`](getting_started/)**.
-
-You do not need to understand the repository architecture first. Choose what you want to do:
-
-| I want to... | Go here |
-|---|---|
-| Learn ADS1299 from the beginning | [`getting_started/`](getting_started/) |
-| Understand the hardware / 8–64 channel scaling | [`hardware/`](hardware/) |
-| Use STM32 / ESP32 / RP2040 / another MCU | [`firmware/mcu/`](firmware/mcu/) |
-| Study or reuse the common ADS1299 C driver | [`firmware/core_driver/ads1299/`](firmware/core_driver/ads1299/) |
-| Use FPGA / Verilog RTL | [`firmware/fpga/`](firmware/fpga/) |
-| Browse the ranked 1–100 ecosystem / 101–200 MCU extensions | [`firmware/ECOSYSTEM_100.md`](firmware/ECOSYSTEM_100.md) / [`firmware/mcu/ECOSYSTEM_101_200.md`](firmware/mcu/ECOSYSTEM_101_200.md) |
-| Stream packets over UART/USB/BLE/network/LSL bridge | [`firmware/transport/`](firmware/transport/) |
-| Receive, record or plot data on a PC | [`pc_tools/`](pc_tools/) |
-| Connect ADS1299 to Android / Apple / Linux / wearables / XR / smart home | [`integrations/`](integrations/) |
-| Learn EEG filtering, PSD, ERP or features | [`eeg_analysis/`](eeg_analysis/) |
-| Build SSVEP / motor imagery / P300 BCI | [`bci/`](bci/) |
-| Find validation rules and deeper engineering docs | [`docs/`](docs/) |
-| Use public datasets with the examples | [`datasets/`](datasets/) |
+<h1 align="center">🧠 ADS1299-Core-SDK</h1>
 
 <p align="center">
-  <img src="assets/images/homepage/02-first-signal.svg" alt="First bench checks: connect, read device ID and verify the internal test signal" width="100%">
+  <strong>One Portable ADS1299 Core · 210 MCUs & RISC-V · 25 FPGAs · 6 Linux SBCs · 6 Transports · Python / MATLAB / R EEG & BCI</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/yuguoyu123456/ADS1299-Core-SDK/actions/workflows/core-ci.yml"><img src="https://github.com/yuguoyu123456/ADS1299-Core-SDK/actions/workflows/core-ci.yml/badge.svg" alt="core-ci"></a>
+  <a href="firmware/mcu/"><img src="https://img.shields.io/badge/MCUs_%26_RISC--V-210_Targets-2563EB?style=flat-square" alt="210 MCUs and RISC-V"></a>
+  <a href="firmware/fpga/"><img src="https://img.shields.io/badge/FPGAs-25_Verilog_Targets-0D9488?style=flat-square" alt="25 FPGAs"></a>
+  <a href="firmware/linux_compute/"><img src="https://img.shields.io/badge/Linux_SBCs-6_Rockchip_SoCs-EA580C?style=flat-square" alt="6 Rockchip Linux SBCs"></a>
+  <a href="tests/validate_all_full_demos.py"><img src="https://img.shields.io/badge/Verified_Demos-241_End--to--End-16A34A?style=flat-square" alt="241 End-to-End Demos"></a>
+  <a href="eeg_analysis/"><img src="https://img.shields.io/badge/EEG_%26_BCI-Python_%7C_MATLAB_%7C_R-7C3AED?style=flat-square" alt="Python MATLAB R"></a>
+</p>
+
+<p align="center">
+  <a href="#-try-it-in-10-seconds-no-hardware-required">⚡ 10-Second Quickstart</a> ·
+  <a href="getting_started/">📖 Getting Started</a> ·
+  <a href="firmware/mcu/">🧩 210 MCUs</a> ·
+  <a href="firmware/fpga/">⚡ 25 FPGAs</a> ·
+  <a href="firmware/transport/">🚀 6 Transports</a> ·
+  <a href="eeg_analysis/">📊 EEG Analysis</a> ·
+  <a href="bci/">🤖 BCI Paradigms</a> ·
+  <a href="docs/SUPPORT_MATRIX.md">✅ Support Matrix</a>
 </p>
 
 ---
 
-## Why this repository exists
+**ADS1299-Core-SDK** is an open-source **full-stack EEG acquisition, signal processing, and Brain-Computer Interface (BCI)** toolkit built around the **TI ADS1299 analog front-end**.
 
-Many ADS1299 repositories solve only one layer: one driver, one MCU, one board, one serial script, or one research demo.
+Instead of stitching together five incompatible snippets from five different repos, you get **one clean, strictly layered stack** from **electrodes & SPI registers → 241 embedded/FPGA/Linux demos → unified 49-byte CRC-16 packet stream → PC/Mobile/XR tools → Python / MATLAB / R EEG analysis → SSVEP / Motor Imagery / P300 BCI**.
 
-**ADS1299-Core-SDK is being built as a full-stack ADS1299 ecosystem.**
+> **Honest engineering promise:** Every directory clearly distinguishes **host-simulated / CI-verified demos**, **target-toolchain `Compiles` builds**, and **physical `Bench-tested` hardware evidence**—never guessing pins or hiding register magic numbers.
 
-<p align="center">
-  <img src="assets/images/homepage/03-signal-path.svg" alt="Conceptual stack from acquisition and decoding through transport and analysis" width="100%">
-</p>
+---
 
-```text
-ADS1299 silicon / analog front end
-               │
-               ▼
-Register + command driver
-               │
-               ▼
-MCU / FPGA acquisition
-               │
-               ▼
-8 / 16 / 32 / 64-channel systems
-               │
-               ▼
-Common packet + transport layer
-               │
-     ┌─────────┼───────────┬───────────┬────────────┐
-     ▼         ▼           ▼           ▼            ▼
-   PC/Mac    Android     iOS/iPad    Wearables   Edge/Linux
-     │         │           │           │            │
-     ├─────────┴──────┬────┴───────────┴─────┬──────┘
-     ▼                ▼                      ▼
-Smart glasses/XR   Smart audio/ear-EEG   Smart-home hubs
-     │                │                      │
-     └────────────────┴──────────┬───────────┘
-                                ▼
-                    Python / MATLAB / R EEG
-                                │
-                                ▼
-                 BCI: SSVEP / MI / P300 / Online
-                                │
-                                ▼
-              Research / education / prototyping / products
+## ⚡ Try It in 10 Seconds (No Hardware Required!)
+
+Every single one of our **210 MCUs**, **25 FPGAs**, and **6 Rockchip Linux SBCs** ships with a complete, runnable end-to-end demo:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/yuguoyu123456/ADS1299-Core-SDK.git
+cd ADS1299-Core-SDK
+
+# 2. Generate a synthetic 8-channel 250-SPS alpha-wave ADS1299 recording & verify CRC-16 packets
+python3 datasets/eeg/generate_synthetic_ads1299_dataset.py --paradigm alpha --seconds 4 --out-prefix /tmp/alpha
+python3 pc_tools/python/packet_replay.py /tmp/alpha.bin --summary
+
+# 3. Compile & execute ALL 241 end-to-end demos (210 MCUs + 25 FPGA Verilog sims + 6 Rockchip Linux CLI demos)
+python3 tests/validate_all_full_demos.py
 ```
 
-The target experience is simple:
-
-> **Clone it → build it → connect ADS1299 → read the device ID → verify the internal test signal → stream data → open it on the device you use → analyze EEG → continue into BCI.**
-
 ---
 
-## What makes this project different
+## 🧭 Start Here — Where Should I Click?
 
-The ambition is not to be another ADS1299 code snippet. The repository is designed around **complete-stack coverage**:
-
-| Layer | Project direction |
+| I want to... | Go straight here |
 |---|---|
-| ADS1299 device control | readable register/command APIs, BIAS, lead-off, SRB, test signal, GPIO, frame parsing |
-| MCU ecosystem | complete per-board projects across major global MCU families |
-| FPGA ecosystem | AMD/Xilinx, Intel/Altera and Lattice reference tracks |
-| Multi-device acquisition | practical 16/32/64-channel standard SPI architecture with independent CS |
-| Host tools | common packet decoding, recording, plotting and diagnostics |
-| Device integration | Android, Apple platforms, Linux, watches, earbuds, glasses/XR, smart-home and edge systems |
-| EEG analysis | Python, MATLAB and R learning/research workflows |
-| BCI | SSVEP, motor imagery, P300, online pipelines and reusable classifiers |
-| Education | beginner-first navigation from first SPI transaction to BCI experiments |
-| Quality | CI builds, explicit validation labels, reproducible toolchains and hardware evidence |
-
-This breadth is the project's competitive advantage: **the user should not need a different unrelated repository at every step of the ADS1299 → EEG → BCI chain.**
+| 🚀 Learn ADS1299 step by step from zero | [`getting_started/`](getting_started/) |
+| 🔌 Design / wire an 8–64 channel ADS1299 board | [`hardware/`](hardware/) (`ads1299_core_module/`, `multi_ads1299/`, `accessories/`) |
+| 🧩 Use STM32 / ESP32 / GD32 / CH32V / HPMicro / RP2040 / NXP / TI / Nordic / etc. | [`firmware/mcu/`](firmware/mcu/) (**210 targets**, every chip has `examples/*_full_demo.c`) |
+| ⚡ Use Xilinx / Intel / Lattice / Pango / Gowin / Anlogic / Fudan / CME FPGA | [`firmware/fpga/`](firmware/fpga/) (**25 Verilog targets**, RTL + 49B UART packetizer demo) |
+| 🐧 Run on Rockchip Linux SBCs (`RK3288` ~ `RK3588`) | [`firmware/linux_compute/`](firmware/linux_compute/) (**6 SoCs**, CLI demo + contract tests) |
+| 💎 Reuse the portable C ADS1299 core driver | [`firmware/core_driver/ads1299/`](firmware/core_driver/ads1299/) |
+| 🚂 Stream 49-byte CRC packets over UART / USB / BLE / Wi-Fi / Ethernet / LSL | [`firmware/transport/`](firmware/transport/) |
+| 💻 Receive, replay, verify CRC, record CSV, or live-plot on PC | [`pc_tools/`](pc_tools/) |
+| 🧪 Generate synthetic EEG/BCI fixtures or browse public datasets | [`datasets/`](datasets/) |
+| 📊 Filter EEG, compute Welch PSD, bandpower, ERP, Hjorth, coherence | [`eeg_analysis/`](eeg_analysis/) (**Python · MATLAB · R**) |
+| 🤖 Build SSVEP (CCA/FBCCA/TRCA), Motor Imagery (CSP/ERD), or P300 BCI | [`bci/`](bci/) |
+| 📱 Connect to Mobile, Desktop, Watches, Ear-EEG, XR Glasses, Smart Home | [`integrations/`](integrations/) |
+| 🗺️ Browse full ranked catalogs (1–100, 101–200, Domestic Popular) | [`ECOSYSTEM_100.md`](firmware/ECOSYSTEM_100.md) · [`ECOSYSTEM_101_200.md`](firmware/mcu/ECOSYSTEM_101_200.md) · [`catalog_china_popular.json`](firmware/mcu/catalog_china_popular.json) |
 
 ---
 
-## Repository structure
+## 🗺️ Hardware Bring-Up Adventure (5 Steps to First EEG)
 
-The repository is organized by **what the user wants to accomplish**, not by obscure internal terminology.
+<p align="center">
+  <img src="assets/images/cartoon/02-bringup-adventure.jpg" alt="5-Step ADS1299 Hardware Bring-Up Adventure" width="100%">
+</p>
+
+Every MCU target follows the same progressive, fail-closed bring-up discipline:
+1. **Wire & Power** — verify `AVDD`/`AVSS`/`DVDD`/`VCAP1` rails and configure SPI Mode 1 (`CPOL=0, CPHA=1`), MSB-first, software `CS`.
+2. **Probe ID (`probe_id.c`)** — hardware reset → `SDATAC` → read `ID` register (`0x3E` / `0x3D` / `0x3C`) to auto-detect ADS1299-8/-6/-4.
+3. **Internal Test Wave (`internal_test.c`)** — confirm internal square-wave amplitude across all channels with zero electrode wiring.
+4. **Input-Short Noise Check (`input_short.c`)** — verify input-referred baseline noise floor before touching real electrodes.
+5. **Live 250-SPS EEG & Streaming (`eeg_250sps.c`, `stream_bounded.c`, `*_full_demo.c`)** — capture into a bounded ring buffer and stream 49-byte CRC-16 packets cleanly.
+
+---
+
+## 🏗️ Full-Stack System Architecture
+
+<p align="center">
+  <img src="assets/images/cartoon/03-fullstack-architecture.jpg" alt="Open-Source Full-Stack EEG & BCI System Architecture" width="100%">
+</p>
+
+```mermaid
+flowchart LR
+    A["🧠 Electrodes & Cap"] --> B["💎 ADS1299 AFE<br/>(8–64 CH, 24-bit)"]
+    B --> C["⚙️ Core Driver & Port<br/>210 MCUs · 25 FPGAs · 6 Linux SBCs"]
+    C --> D["🚂 49-Byte CRC-16 Packet<br/>UART · USB · BLE · Wi-Fi · Eth · LSL"]
+    D --> E["💻 PC / Mobile / XR / Edge<br/>pc_tools · integrations"]
+    E --> F["📊 EEG Analysis<br/>Python · MATLAB · R"]
+    F --> G["🤖 BCI Paradigms<br/>SSVEP · Motor Imagery · P300"]
+```
+
+### Clean Repository Structure
 
 ```text
 ADS1299-Core-SDK/
-│
-├── getting_started/          # beginner path: first connection to first EEG/BCI
-├── hardware/                 # ADS1299 module, analog design, multi-device and 64-channel design
-│
-├── firmware/                 # all embedded acquisition code
-│   ├── core_driver/          # controller-independent ADS1299 driver
-│   ├── common/               # shared embedded utilities / packet encoder
-│   ├── transport/            # host-link boundary; never ADS1299 register logic
-│   ├── linux_compute/        # Linux compute-board / SBC integration planning
-│   ├── mcu/                  # MCU/SoC/DSP port ecosystem and reference projects
-│   └── fpga/                 # FPGA reference packages with Verilog RTL (.v) + testbenches
-│
-├── pc_tools/                 # host packet decoding, recording and visualization
-│
-├── integrations/             # phones, OSes, wearables, XR, smart audio, smart home, edge systems
-│   ├── mobile/
-│   ├── desktop_os/
-│   ├── smart_watches/
-│   ├── smart_audio/
-│   ├── smart_glasses_xr/
-│   ├── smart_home_hubs/
-│   ├── open_edge_systems/
-│   └── protocols/
-│
-├── eeg_analysis/             # EEG analysis in Python / MATLAB / R
-├── brain_regions/            # brain-region, EEG electrode and cortex-mapping references
-├── bci/                      # SSVEP / motor imagery / P300 BCI
-├── datasets/                 # dataset notes and preparation scripts
-├── pcb_products/             # public ADS1299 PCB hardware and product releases
-├── bme_bci_student_foundation/ # biomedical engineering / BCI student-support initiative
-├── docs/                     # engineering documentation and validation
-├── tests/                    # automated tests
-├── tools/                    # ecosystem maintenance and generation scripts
-└── .github/                  # CI, issue templates and project automation
+├── getting_started/            # 10-second host quickstart & beginner learning path
+├── hardware/                   # Single-chip module specs, 16/32/64CH multi-SPI, safety isolation
+├── firmware/
+│   ├── core_driver/ads1299/    # Controller-independent ADS1299-4/6/8 C driver (single source of truth)
+│   ├── common/data_packet/     # Canonical 49-byte CRC-16/CCITT packet encoder & decoder
+│   ├── transport/              # UART, USB, BLE, Wi-Fi, Ethernet C adapters + Python LSL bridge
+│   ├── mcu/                    # 210 MCU & RISC-V targets (every chip has examples/*_full_demo.c)
+│   ├── fpga/                   # 25 FPGA targets (shared RTL + 49B UART packetizer demo + Verilog TB)
+│   └── linux_compute/          # 6 Rockchip Linux SBCs (RK3288 ~ RK3588) CLI demos & tests
+├── pc_tools/                   # Packet decoder, offline CRC replay/stats CLI, serial recorder & live plot
+├── datasets/                   # Synthetic EEG/BCI .bin/.csv generator & public benchmark catalog
+├── eeg_analysis/               # Python, MATLAB/Octave, and R EEG processing packages with unit tests
+├── bci/                        # SSVEP (CCA/FBCCA/TRCA), Motor Imagery (CSP/ERD), P300 & online ring buffer
+├── integrations/               # Android, Apple, Linux gateway, Web PWA, wearables, XR, smart-home
+├── brain_regions/              # Brodmann areas, 10-20/10-10 electrode systems & cortex mapping
+├── pcb_products/               # Hardware release policy, safety notices & templates
+├── bme_bci_student_foundation/ # Biomedical engineering & BCI student-support initiative
+├── docs/                       # Support matrix, bring-up guides, multi-ADS1299 SPI spec & maintenance logs
+├── tests/                      # C core/transport tests, Python tests, FPGA sims, 241-demo runner
+└── tools/                      # Reproducible ecosystem & demo generators
 ```
 
-### One MCU family = one maintained port package
-
-MCU support is organized by global ecosystem priority under
-[`firmware/mcu/`](firmware/mcu/). Every visible target contains platform
-metadata, capabilities, a hardware-only SPI/GPIO/DRDY adapter, a minimal Core
-API example, pin map, integration guide, version record, tests and an honest
-validation state. Vendor SDKs, startup files, linker scripts and generated IDE
-content remain external dependencies.
-
-Reference entry points:
-
-- **STMicroelectronics** → `firmware/mcu/01_STMicroelectronics/STM32F407/`
-- **Espressif** → `firmware/mcu/02_Espressif/ESP32S3/`
-- **NXP** → `firmware/mcu/03_NXP/MIMXRT1062/`
-- **Nordic** → `firmware/mcu/07_Nordic/nRF52840/`
-- **Raspberry Pi** → `firmware/mcu/10_RaspberryPi/RP2040/`
-
 ---
 
-## ADS1299 device layer
+## 🧩 One ADS1299 Core, 241 Hardware Targets
 
 <p align="center">
-  <img src="assets/images/homepage/04-device-driver.svg" alt="Portable C driver operations and platform callbacks" width="100%">
+  <img src="assets/images/cartoon/04-hardware-targets-241.jpg" alt="One ADS1299 Core, 241 Hardware Targets: 210 MCUs & RISC-V, 25 FPGAs, 6 Linux SBCs" width="100%">
 </p>
 
-The portable C driver is located at:
+| Track | Count | Highlights & Included Code |
+|---|---:|---|
+| **MCUs & RISC-V** ([`firmware/mcu/`](firmware/mcu/)) | **210** | Global + domestic leaders: **STM32 · ESP32 · GD32 · WCH CH32V/CH58x/CH59x · HPMicro HPM5300/6200/6750 · RP2040/RP2350 · NXP i.MX RT/MCX/LPC · TI MSPM0/SimpleLink/TM4C/C2000 · Nordic nRF52/53/54/91 · Renesas RA/RX · Microchip SAM/PIC/AVR · Infineon · Silicon Labs · Artery · Geehy · HDSC · MindMotion · Nationstech · Nuvoton · Puya · WHXY CW32 · AirM2M · STC AI8051U · WinnerMicro W801 · Ambiq · Bouffalo · Milk-V · Kendryte K230**. Every chip includes a full 6-stage `examples/*_full_demo.c`! |
+| **FPGAs** ([`firmware/fpga/`](firmware/fpga/)) | **25** | **15 ranked (71–85)** + **10 popular domestic FPGAs**: **AMD/Xilinx · Intel/Altera · Lattice · Microchip PolarFire · Pango Micro (紫光同创 PGL22G/PGL50H/PG2L100H) · Gowin (高云 GW1N/GW1NSR/GW2A/GW5A) · Anlogic (安路 EG4/EF2/PH1A) · Fudan Micro (复旦微 FMQL/JFM7K) · CME Jingwei (京微齐力 HME-M7) · Tang · Efinix**. All 25 include shared SPI Mode-1 RTL + top-level hardware CRC-16 49-byte UART demo (`ads1299_fpga_demo_top.v`) verified in Icarus Verilog. |
+| **Linux Compute SBCs** ([`firmware/linux_compute/`](firmware/linux_compute/)) | **6** | **Rockchip `RK3288`, `RK3399`, `RK3566`, `RK3568`, `RK3576`, `RK3588`** with `spidev` + `gpiochip` userspace port, `board_config.h` contract tests, and full CLI acquisition/CSV/simulation demo (`ads1299_linux_demo.c`). |
 
-**[`firmware/core_driver/ads1299/`](firmware/core_driver/ads1299/)**
-
-The driver is intended to cover the important ADS1299 programming model without forcing application code to manipulate unexplained magic numbers.
-
-Major areas include:
-
-- device reset and command control;
-- register read/write and register dump;
-- sample-rate configuration;
-- per-channel gain, MUX, power and SRB2;
-- SRB1;
-- BIAS configuration;
-- lead-off configuration and status;
-- ADS1299 GPIO;
-- internal calibration/test signal;
-- input-short noise test;
-- continuous and command-based frame acquisition;
-- 24-bit two's-complement decoding;
-- ADC-code to voltage / microvolt conversion helpers.
-
-The current ADS1299 datasheet remains the electrical, timing and register authority.
+> **Strict 3-layer separation:** ADS1299 registers, BIAS, lead-off, SRB, test signals, and 24-bit decoding live **only** in [`firmware/core_driver/ads1299/`](firmware/core_driver/ads1299/). MCU ports and FPGA RTL never duplicate ADS1299 register policy.
 
 ---
 
-## Multi-ADS1299 / 64-channel architecture
+## 🔌 Scaling from 8 to 64 Channels (Multi-ADS1299 SPI)
 
 <p align="center">
-  <img src="assets/images/homepage/05-multi-device.svg" alt="Reference SPI bus and separate chip selects for two devices" width="100%">
+  <img src="assets/images/cartoon/05-multi-channel-64ch.jpg" alt="Scaling from 8 to 64 Channels with Shared SPI and Independent CS" width="100%">
 </p>
 
-For 16/32/64-channel systems, the project-default architecture is **standard multi-device SPI with an independent chip-select for every ADS1299**, rather than making daisy-chain mode the normal design.
+For **16 / 32 / 64-channel** systems, the repository's default architecture is **shared SPI (`SCLK / MOSI / MISO`) with one independent `CS` per ADS1299**, synchronized via a common `2.048 MHz CLK` and tied `START` line. That gives independent register readback, clean fault isolation, and straightforward scaling from 1 to 8 converters.
 
-Typical shared signals:
-
-- `SCLK`
-- `DIN / MOSI`
-- `DOUT / MISO`
-- common clock where synchronized sampling is required
-- synchronized `START` strategy
-
-Each ADS1299 receives its own `CS` so every converter can be configured, inspected and isolated independently.
-
-During development, keeping per-device `DRDY` observable is strongly encouraged when GPIO resources allow it.
-
-See [`docs/MULTI_ADS1299_SPI_ARCHITECTURE.md`](docs/MULTI_ADS1299_SPI_ARCHITECTURE.md).
+See [`hardware/multi_ads1299/`](hardware/multi_ads1299/) and [`docs/MULTI_ADS1299_SPI_ARCHITECTURE.md`](docs/MULTI_ADS1299_SPI_ARCHITECTURE.md).
 
 ---
 
-## Global MCU and FPGA roadmap
+## 🚂 Unified 49-Byte Packet & 6 Transport Backends
 
 <p align="center">
-  <img src="assets/images/homepage/06-mcu-fpga.svg" alt="MCU firmware and FPGA reference paths" width="100%">
+  <img src="assets/images/cartoon/07-packet-transport.jpg" alt="Unified 49-Byte CRC-16 Packet and 6 Transport Backends" width="100%">
 </p>
 
-The controller ecosystem targets representative projects for major global and domestic platforms such as:
+Every MCU, FPGA, and Linux SBC speaks the **exact same 49-byte canonical packet** (`0xA5 0x5A` sync + version/flags + 32-bit sequence + 32-bit `timestamp_us` + 3-byte ADS1299 status + 8 × 32-bit signed channels + CRC-16/CCITT-FALSE):
 
-**STM32 · GD32 · CH32 (RISC-V) · HPMicro (RISC-V) · ESP32 · nRF52/nRF53/nRF54 · RP2040/RP2350 · NXP · TI · Renesas · Infineon/PSoC · Silicon Labs · Microchip · HC32 · AT32 · MM32 · N32 · PY32 · APM32 · CW32 · AirM2M · STC · W801 · Ambiq · Bouffalo · AVR**
-
-The MCU/RISC-V tree currently contains **210 target directories**: the original **85 ranked MCU/SoC/DSP packages** (`catalog.json`), **100 Planned 101–200 extensions** (`catalog_101_200.json`), and **25 popular domestic MCU/RISC-V extensions** (`catalog_china_popular.json`). Every single one of the 210 MCU directories includes a complete 6-stage end-to-end application demo (`examples/*_full_demo.c`) that can be compiled and executed immediately in host simulation mode (`-DADS1299_DEMO_HOST_SIMULATION`).
-
-FPGA is a separate **25-package track**: **15 ranked packages (ranks 71–85)** plus **10 popular domestic FPGA extensions** (`firmware/fpga/catalog_china_popular.json`) covering **AMD/Xilinx, Intel FPGA, Lattice, Microchip PolarFire, Pango Micro (紫光同创), Gowin (高云), Anlogic (安路), Fudan Micro (复旦微), CME Jingwei (京微齐力), Tang, and Efinix** families. Each FPGA package provides the shared vendor-neutral SPI Mode-1 + 4/6/8-channel frame RTL, a self-checking RTL testbench, a complete top-level 49-byte CRC-16 UART streaming demo (`examples/ads1299_fpga_demo_top.v` + `ads1299_fpga_demo_tb.v`, simulated with Icarus Verilog), platform constraint template, and explicit validation record.
-
-Linux compute boards (`firmware/linux_compute/Rockchip/`) cover **6 Rockchip SoC families** (`RK3288`, `RK3399`, `RK3566`, `RK3568`, `RK3576`, `RK3588`) with full CLI acquisition/export/simulation demos (`ads1299_linux_demo.c`) and board-config contract tests.
-
-The roadmap is intentionally broad, but the repository distinguishes **host-verified / simulated demos** from **target-toolchain Compiles** and **physical Bench-tested support**.
-
-### Validation labels
-
-- **Planned** — roadmap only.
-- **Compiles** — clean build verified with the documented toolchain.
-- **Bench-tested** — verified on real ADS1299 hardware.
-- **24h-tested** — long-duration acquisition verified.
-
-See [`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md) for current firmware status.
+- **Firmware packet encoder**: [`firmware/common/data_packet/`](firmware/common/data_packet/)
+- **6 Transport backends**: [`firmware/transport/`](firmware/transport/) — `UART`, `USB` (FS 64B / HS 512B), `BLE` (`ATT_MTU - 3` chunking), `Wi-Fi`, `Ethernet`, and Python **LSL (`Lab Streaming Layer`)** bridge (`lsl/ads1299_lsl_bridge.py`)
+- **PC host tools**: [`pc_tools/`](pc_tools/) — `packet_replay.py` (offline CRC verifier, µV RMS/pp stats & CSV export), `serial_reader.py`, `record_csv.py`, `live_plot.py`
 
 ---
 
-## Beyond the PC: full device and operating-system ecosystem
-
-[`integrations/`](integrations/) is the cross-device layer that makes the project larger than a conventional embedded driver repository.
-
-### Phones and tablets
-
-- Android
-- iOS / iPadOS
-- HarmonyOS / OpenHarmony
-- browser/PWA clients where practical
-
-### Desktop and open operating systems
-
-- Windows
-- macOS
-- Linux
-- ChromeOS/Linux workflows
-- Linux SBCs
-- OpenWrt gateways
-- Zephyr/open edge systems
-
-### Smart watches and wearables
-
-- watchOS
-- Wear OS
-- HarmonyOS/OpenHarmony wearable ecosystems
-- Garmin-class devices
-- Zepp OS-class devices
-
-### Smart earbuds / headphones / ear-EEG
-
-- wearable acquisition architectures
-- BLE companion streaming
-- auditory ERP/BCI synchronization
-- audio neurofeedback endpoints
-
-### Smart glasses / AR / XR
-
-- Android-based smart glasses
-- Android XR-class devices
-- visionOS-class devices
-- EEG + eye-tracking research paths
-- SSVEP/P300 stimulus and event-marker integration
-
-### Smart-home and ambient computing
-
-- Home Assistant
-- openHAB
-- Node-RED
-- MQTT
-- Matter-facing application bridges where appropriate
-
-### Common transport layer
-
-- USB CDC / serial
-- BLE GATT
-- TCP / UDP
-- WebSocket
-- MQTT
-- Lab Streaming Layer (LSL)
-- OSC
-
-The architectural goal is **one ADS1299 data model, many reliable destinations**. Device-specific apps should share channel ordering, timestamps, sequence counters, metadata and integrity semantics instead of inventing incompatible formats.
-
-See **[`integrations/README.md`](integrations/README.md)** for the full roadmap and validation rules.
-
----
-
-## PC tools and common data protocol
+## 📊 EEG Signal Analysis & 🤖 BCI Paradigms
 
 <p align="center">
-  <img src="assets/images/homepage/07-host-packets.svg" alt="Fields in the draft SDK host packet" width="100%">
+  <img src="assets/images/cartoon/06-eeg-bci-lab.jpg" alt="EEG Signal Analysis in Python, MATLAB, R and SSVEP, P300, Motor Imagery BCI" width="100%">
 </p>
 
-All controllers should present the same logical data format to upper software layers whenever practical.
-
-PC-side tools live in [`pc_tools/`](pc_tools/), while the firmware packet encoder is shared from [`firmware/common/data_packet/`](firmware/common/data_packet/).
-
-The common packet includes sequence and integrity information so dropped frames and corrupted packets can be detected rather than silently ignored.
+- **EEG Analysis ([`eeg_analysis/`](eeg_analysis/))** — readable, tested packages in **Python**, **MATLAB / GNU Octave**, and **R**: rereferencing (CAR), notch & bandpass filtering, Welch PSD, delta/theta/alpha/beta/gamma bandpower, alpha peak detection, Hjorth parameters, epoching, ERP averaging, coherence, and quality reports.
+- **BCI Paradigms ([`bci/`](bci/))** — first-class implementations with automated tests:
+  - **SSVEP**: CCA, FBCCA, TRCA, harmonic spectral tools & online sliding-window recognition (`bci/ssvep/`)
+  - **Motor Imagery**: CSP, ERD/ERS, LDA & Riemannian Log-Euclidean baselines (`bci/motor_imagery/`, `bci/common_methods/`)
+  - **P300**: ERP extraction, amplitude/latency & online ring-buffer pipelines (`bci/p300/`, `bci/online/`)
+- **Datasets ([`datasets/`](datasets/))** — built-in zero-dependency synthetic EEG/BCI dataset generator (`alpha`, `ssvep`, `p300`, `mi`, `test_signal`) plus curated external benchmark catalog.
 
 ---
 
-## EEG analysis: Python, MATLAB and R
+## 🌍 Beyond the PC: Cross-Device Ecosystem & CI Quality
 
 <p align="center">
-  <img src="assets/images/homepage/08-eeg-workflow.svg" alt="EEG workflow from inspection to preprocessing and features" width="100%">
+  <img src="assets/images/cartoon/08-cross-device-ci.jpg" alt="Cross-Device Ecosystem and CI Verified Quality" width="100%">
 </p>
 
-[`eeg_analysis/`](eeg_analysis/) is intended to become a readable learning and research toolkit rather than a collection of disconnected scripts.
+- **Cross-Device Integrations ([`integrations/`](integrations/))**: Mobile (Android, iOS, HarmonyOS, Web PWA), Desktop OS (Windows, macOS, Linux), Smartwatches, Ear-EEG / Smart Audio, Smart Glasses / XR, Smart-Home Hubs (Home Assistant, MQTT, Node-RED), and Open Linux Edge Gateways.
+- **Reproducible CI & Honest Validation ([`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md))**:
+  - `tests/validate_all_full_demos.py` — compiles & executes **210 MCU full demos**, simulates **25 FPGA Verilog streaming demos**, and runs **6 Rockchip Linux CLI demos** (`241/241 PASS`).
+  - `tests/validate_mcu_bindings.py` — compiles & executes **477 host contract tests** and **795 progressive examples** across 159 binding-enabled MCUs with `-Wall -Wextra -Werror`.
+  - Dedicated vendor toolchain CI workflows for **STM32F4, STM32H7, ESP32/C2/C3/C5/H2/P4, RP2040/RP2350, nRF52/nRF53, GD32F450, CH32V307, Rockchip Linux, MATLAB/Octave, R, and Python**.
 
-Coverage includes or is planned for:
+### Validation Labels
 
-- rereferencing;
-- notch and band-pass filtering;
-- FFT / PSD;
-- delta, theta, alpha, beta and gamma band power;
-- alpha peak analysis;
-- time-domain features;
-- Hjorth parameters;
-- ERP extraction and baseline correction;
-- artifact and quality-control workflows;
-- connectivity analysis;
-- feature extraction;
-- classical machine learning;
-- interoperability with established ecosystems such as MNE-Python, EEGLAB and FieldTrip where appropriate.
-
-The goal is to let a beginner understand the method while still providing a path toward reproducible research workflows.
+- **Planned** — structured port/binding/host-verified contract, target toolchain build pending.
+- **Reference** — vendor-neutral RTL or reference integration with simulation/host verification.
+- **Compiles** — clean build verified with the documented vendor toolchain.
+- **Bench-tested** — verified on real ADS1299 silicon (ID, internal test, input-short, frames).
+- **24h-tested** — continuous long-duration acquisition with loss/CRC statistics.
 
 ---
 
-## BCI: from ADS1299 acquisition to brain-computer interface
+## 🤝 Contributing, Collaboration & Team
 
-<p align="center">
-  <img src="assets/images/homepage/09-bci-examples.svg" alt="SSVEP, motor imagery and P300 research examples" width="100%">
-</p>
+Firmware engineers, FPGA designers, biomedical engineers, neuroscientists, BCI researchers, educators, and students are warmly welcome! Please see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-BCI is a **first-class core layer** of this project, not an afterthought.
-
-[`bci/`](bci/) is organized around the paradigms a learner or researcher actually wants to build.
-
-### SSVEP
-
-- FFT / harmonic inspection
-- CCA
-- FBCCA
-- online sliding-window recognition
-
-### Motor imagery
-
-- ERD / ERS
-- CSP
-- FBCSP
-- LDA / SVM
-- Riemannian approaches
-- online classification
-
-### P300
-
-- ERP extraction
-- amplitude and latency
-- xDAWN roadmap
-- classification pipelines
-- online P300 workflow
-
-### Common BCI methods
-
-- classical classifiers;
-- Riemannian geometry;
-- evaluation and cross-validation;
-- online ring buffers and windowing;
-- future deep-learning baselines where they add real value.
-
-The long-term objective is unusual for an ADS1299 repository: a reproducible path from **electrodes and AFE registers** all the way to **BCI algorithms and real device interfaces** in the same ecosystem.
-
----
-
-## Quality policy
-
-<p align="center">
-  <img src="assets/images/homepage/10-validation.svg" alt="Reference, build evidence and bench evidence" width="100%">
-</p>
-
-This repository values **correctness, reproducibility and clear documentation more than folder count**.
-
-A platform is not called complete because a few source files exist.
-
-A mature acquisition project should ultimately prove:
-
-1. clean build from documented tools;
-2. correct SPI Mode 1 operation;
-3. ADS1299 hardware reset;
-4. device-ID read;
-5. register read/write;
-6. internal test signal on all eight channels;
-7. correct 27-byte frame acquisition;
-8. correct signed 24-bit conversion;
-9. packet sequence / integrity checking;
-10. documented wiring and expected output;
-11. real-hardware validation before `Bench-tested` status;
-12. long-run acquisition before `24h-tested` status.
-
-A mature device/OS integration should also document the exact target, transport, reconnect behavior, tested throughput, latency assumptions, packet-loss handling and real-device evidence.
-
-If you find a mistake, unclear explanation, unsupported assumption or platform issue, please open an Issue or Pull Request. Engineering corrections are welcome.
-
----
-
-## Project direction
-
-Our engineering target is to make ADS1299-Core-SDK a useful, well-documented and verifiable open development resource for ADS1299-based EEG and BCI projects.
-
-The target is not defined by repository size alone. It is defined by whether one public project can connect the complete chain:
-
-**ADS1299 silicon → hardware → MCU → FPGA → 8/16/32/64CH → PC → Android/Apple/Linux → watches/earbuds/glasses/XR → smart-home/edge systems → Python/MATLAB/R → EEG → BCI → education → research → product prototyping.**
-
-That combination is the project's identity.
-
-Progress is measured through working code, documented interfaces, validation evidence, reproducible workflows and community contributions—not unsupported rankings.
-
----
-
-## Contributing
-
-Firmware engineers, mobile developers, FPGA developers, biomedical engineers, neuroscientists, signal-processing researchers, BCI developers, wearable/XR developers, educators, students and hardware teams are welcome.
-
-Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before submitting a new platform or major algorithm contribution.
-
----
-
-## Collaboration & professional support
-
-The project is maintained from a **biomedical engineering / medical research** perspective with interests spanning physiological-signal hardware, EEG/BCI, embedded systems and translational research.
-
-Academic and engineering collaboration is welcome, including areas such as:
-
-- ADS1299 hardware and firmware development;
-- EEG / BCI system development;
-- Android / Apple / Linux / wearable / XR integration;
-- smart-earbud, smart-glasses and multimodal wearable research;
-- multi-channel physiological acquisition systems;
-- medical-device R&D and prototype development;
-- research collaboration and technical discussion;
-- EEG/BCI experiment and analysis consultation;
-- academic paper and research-method collaboration;
-- university teaching, technical courses, workshops and laboratory training;
-- company / laboratory integration and custom engineering discussions.
-
----
+If this project helps your research, course, or hardware build, please consider giving it a ⭐ **Star** so more EEG/BCI builders can find it!
 
 ### Doctoral Supervisor
 
@@ -503,49 +236,23 @@ Academic and engineering collaboration is welcome, including areas such as:
 - **Research Focus:** Clinical small-sample machine learning and tabular data modeling, including gradient boosting models (LightGBM, XGBoost, CatBoost) and tabular foundation models (e.g., TabPFN).
 - **Core Strengths:** Analog Front-End (AFE) circuit design · chip-level/embedded programming · software system development · 3D mechanical and structural design · clinical medicine · pathology.
 
-For public technical questions that may help other developers, GitHub Issues are preferred. For direct collaboration or professional inquiries, email is welcome:
+For public technical questions, GitHub Issues are preferred. For academic/engineering collaboration or professional inquiries:
 
 - **Gmail:** yuguoyu520@gmail.com
 - **Email:** yuguoyu123456@126.com
 
 ---
 
-## Intended use
+## 🎓 Biomedical Engineering & BCI Student Support Initiative
 
-This repository is intended for **research, education, prototyping and engineering development**. It is not, by itself, a certified medical device, diagnostic system or clinically validated software stack.
+Beyond the technical platform, **ADS1299-Core-SDK** supports an independent student-support initiative for **biomedical engineering, BCI, open hardware, and open science**—helping students and early-career researchers access practical EEG/BCI engineering resources, reference designs, and educational guides.
 
----
-
-## Biomedical Engineering & BCI Student Support Initiative
-
-Beyond the technical platform, **ADS1299-Core-SDK** also supports a planned international student-support initiative for **biomedical engineering, brain-computer interfaces (BCI), open hardware, open science, scientific education and early-stage research participation**.
-
-The initiative is intended to help students gain practical access to EEG/BCI research and engineering through open educational resources, reference designs, development tools and, when resources permit, hardware support, PCB/component support or small research grants.
-
-Key goals include:
-
-- reducing barriers to biomedical engineering and BCI research;
-- supporting student-led EEG, biosignal, embedded-system, open-hardware and signal-processing projects;
-- encouraging reproducible engineering, open science and responsible research practices;
-- expanding access for students and early-career researchers in resource-limited environments;
-- connecting education, open-source engineering and real research participation.
-
-The long-term vision may include establishing a formally registered nonprofit or foundation when appropriate. Until such an entity is legally established, this activity is described as an **independent student-support initiative** rather than a registered charitable foundation.
-
-No active funding round or grant program is implied by this README. Future calls, if launched, will publish their own eligibility criteria, budget, review process and award conditions.
-
-See **[`bme_bci_student_foundation/`](bme_bci_student_foundation/)** for the mission, governance, student-grant framework, application templates, transparency materials and SDG-alignment documentation.
-
-For student-support, academic collaboration, sponsorship or related inquiries:
-
-- **Gmail:** yuguoyu520@gmail.com
-- **Email:** yuguoyu123456@126.com
+See **[`bme_bci_student_foundation/`](bme_bci_student_foundation/)** for mission, governance, application templates, transparency reports, and SDG alignment.
 
 ---
 
-## Project preview artwork
+## ⚠️ Intended Use
 
-The standalone social-preview graphic is available for repository sharing and project announcements:
+This repository is intended for **research, education, prototyping, and engineering development**. It is **not**, by itself, a certified medical device, diagnostic system, or clinically validated software stack.
 
-[View social-preview.svg](assets/images/social-preview.svg)
-
+> **Social preview artwork:** [`assets/images/social-preview.jpg`](assets/images/social-preview.jpg)

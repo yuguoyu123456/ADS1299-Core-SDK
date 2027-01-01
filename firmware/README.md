@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/04-hardware-targets-241.jpg" alt="One ADS1299 Core Across 241 Hardware Targets" width="100%">
+</p>
+
 # Firmware
 
 Host-link communication is isolated in [`transport/`](transport/). MCU ports

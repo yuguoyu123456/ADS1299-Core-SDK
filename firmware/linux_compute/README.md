@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/images/cartoon/04-hardware-targets-241.jpg" alt="Rockchip Linux SBC ADS1299 Targets" width="100%">
+</p>
+
 # Linux 算力板扩展目录
 
 Directory role: **Catalog**

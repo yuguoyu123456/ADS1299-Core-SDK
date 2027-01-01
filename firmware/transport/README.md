@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/images/cartoon/07-packet-transport.jpg" alt="Unified 49-Byte Packet and 6 Transport Backends" width="100%">
+</p>
+
 # ADS1299 transport layer
 
 This directory moves complete ADS1299 sample packets from an acquisition task

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/02-bringup-adventure.jpg" alt="5-Step ADS1299 Hardware Bring-Up Adventure" width="100%">
+</p>
+
 # Start Here
 
 Welcome to ADS1299-Core-SDK.

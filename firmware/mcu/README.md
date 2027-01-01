@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/images/cartoon/04-hardware-targets-241.jpg" alt="210 MCU and RISC-V ADS1299 Targets" width="100%">
+</p>
+
 # ADS1299 MCU & RISC-V Port Ecosystem
 
 本目录共包含 **210 个 MCU / RISC-V / SoC / DSP 目标目录**：

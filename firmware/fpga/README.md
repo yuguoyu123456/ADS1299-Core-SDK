@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/images/cartoon/04-hardware-targets-241.jpg" alt="25 Verilog FPGA ADS1299 Targets" width="100%">
+</p>
+
 # ADS1299 FPGA interface layer
 
 Ranks 71-85 are FPGA/CPLD interfaces and remain separate from MCU ports.

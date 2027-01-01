@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/06-eeg-bci-lab.jpg" alt="EEG and BCI Synthetic and Public Datasets" width="100%">
+</p>
+
 # Datasets
 
 Dataset notes, metadata and download/preparation scripts for EEG and BCI examples.

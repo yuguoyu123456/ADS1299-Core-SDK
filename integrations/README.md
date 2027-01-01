@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/08-cross-device-ci.jpg" alt="Cross-Device Ecosystem and Verified Quality" width="100%">
+</p>
+
 # ADS1299 ecosystem integrations
 
 This directory is the bridge from **ADS1299 acquisition hardware** to the wider device and operating-system ecosystem.

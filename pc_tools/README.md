@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/07-packet-transport.jpg" alt="PC Tools and Canonical 49-Byte Packet Protocol" width="100%">
+</p>
+
 # PC Tools
 
 Computer-side tools for receiving, checking, recording and visualizing ADS1299-Core data.

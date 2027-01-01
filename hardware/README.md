@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/images/cartoon/05-multi-channel-64ch.jpg" alt="Scaling ADS1299 Hardware from 8 to 64 Channels" width="100%">
+</p>
+
 # Hardware
 
 This folder is the hardware entry point for ADS1299-Core systems.
