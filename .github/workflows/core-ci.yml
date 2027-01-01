@@ -15,7 +15,7 @@ jobs:
           core_sources="firmware/core_driver/ads1299/ads1299.c firmware/core_driver/ads1299/ads1299_frame.c firmware/core_driver/ads1299/ads1299_model.c firmware/core_driver/ads1299/ads1299_multi.c"
           for test_source in tests/c/test_ads1299*.c; do
             case "$test_source" in
-              tests/c/test_ads1299_packet.c|tests/c/test_ads1299_transport.c) continue ;;
+              tests/c/test_ads1299_packet.c|tests/c/test_ads1299_transport.c|tests/c/test_ads1299_transport_backends.c) continue ;;
             esac
             test_name="$(basename "$test_source" .c)"
             gcc -std=c11 -Wall -Wextra -Werror -Ifirmware/core_driver/ads1299 \
@@ -31,7 +31,7 @@ jobs:
             -o /tmp/test_ads1299_packet
       - name: Run host packet golden-vector test
         run: /tmp/test_ads1299_packet
-      - name: Build and run transport contract test
+      - name: Build and run transport contract and backend tests
         run: |
           python tests/validate_transport_layer.py
           gcc -std=c11 -Wall -Wextra -Werror \
@@ -41,6 +41,21 @@ jobs:
             tests/c/test_ads1299_transport.c \
             -o /tmp/test_ads1299_transport
           /tmp/test_ads1299_transport
+          gcc -std=c11 -Wall -Wextra -Werror \
+            -Ifirmware/common/data_packet -Ifirmware/transport \
+            -Ifirmware/transport/uart -Ifirmware/transport/usb \
+            -Ifirmware/transport/ble -Ifirmware/transport/wifi \
+            -Ifirmware/transport/ethernet \
+            firmware/common/data_packet/ads1299_packet.c \
+            firmware/transport/ads1299_transport.c \
+            firmware/transport/uart/ads1299_transport_uart.c \
+            firmware/transport/usb/ads1299_transport_usb.c \
+            firmware/transport/ble/ads1299_transport_ble.c \
+            firmware/transport/wifi/ads1299_transport_wifi.c \
+            firmware/transport/ethernet/ads1299_transport_ethernet.c \
+            tests/c/test_ads1299_transport_backends.c \
+            -o /tmp/test_ads1299_transport_backends
+          /tmp/test_ads1299_transport_backends
       - name: Compile every standardized MCU port package
         run: |
           python tests/validate_mcu_catalog.py
@@ -489,11 +504,17 @@ jobs:
                   continue
                   ;;
               esac
+              extra_inc=""
+              if [ -d "$target_dir/board" ]; then
+                extra_inc="-I$target_dir/board"
+              fi
               gcc -std=c11 -Wall -Wextra -Werror \
-                -Ifirmware/core_driver/ads1299 -I"$port_dir" \
+                -Ifirmware/core_driver/ads1299 -I"$port_dir" $extra_inc \
                 -c "$source" -o /tmp/ads1299_port_check.o
             done
           done
+      - name: Validate all MCU board bindings, host tests and progressive examples
+        run: python tests/validate_mcu_bindings.py
 
   python-smoke:
     runs-on: ubuntu-latest
@@ -535,3 +556,5 @@ jobs:
               "$package/tb/simulation_tb.v"
             vvp "/tmp/$name"
           done
+      - name: Compile and execute all 241 end-to-end MCU, FPGA and Linux full demos
+        run: python3 tests/validate_all_full_demos.py
