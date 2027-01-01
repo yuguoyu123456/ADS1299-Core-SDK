@@ -236,19 +236,17 @@ See [`docs/MULTI_ADS1299_SPI_ARCHITECTURE.md`](docs/MULTI_ADS1299_SPI_ARCHITECTU
   <img src="assets/images/homepage/06-mcu-fpga.svg" alt="MCU firmware and FPGA reference paths" width="100%">
 </p>
 
-The controller ecosystem targets representative projects for major global platforms such as:
+The controller ecosystem targets representative projects for major global and domestic platforms such as:
 
-**STM32 · GD32 · CH32 · ESP32 · nRF52/nRF53 · RP2040/RP2350 · NXP · Renesas · Infineon/PSoC · Silicon Labs · Microchip · HC32 · AT32 · MM32 · N32 · PY32 · APM32 · STC · AVR**
+**STM32 · GD32 · CH32 (RISC-V) · HPMicro (RISC-V) · ESP32 · nRF52/nRF53/nRF54 · RP2040/RP2350 · NXP · TI · Renesas · Infineon/PSoC · Silicon Labs · Microchip · HC32 · AT32 · MM32 · N32 · PY32 · APM32 · CW32 · AirM2M · STC · W801 · Ambiq · Bouffalo · AVR**
 
-The MCU tree currently contains **185 target directories**: the original **85 maintained MCU/SoC/DSP packages** plus **100 Planned 101–200 extensions**.
+The MCU/RISC-V tree currently contains **210 target directories**: the original **85 ranked MCU/SoC/DSP packages** (`catalog.json`), **100 Planned 101–200 extensions** (`catalog_101_200.json`), and **25 popular domestic MCU/RISC-V extensions** (`catalog_china_popular.json`). Every single one of the 210 MCU directories includes a complete 6-stage end-to-end application demo (`examples/*_full_demo.c`) that can be compiled and executed immediately in host simulation mode (`-DADS1299_DEMO_HOST_SIMULATION`).
 
-FPGA is a separate **15-package rank-71–85 track** covering **AMD/Xilinx, Intel FPGA,
-Lattice, Microchip PolarFire, Gowin, Tang, Anlogic and Efinix** families.
-Each track now provides the same vendor-neutral SPI transaction and 4/6/8-channel
-Verilog frame RTL, a self-checking testbench, platform constraint template and explicit
-validation record. These are `Reference` packages, not claimed board projects.
+FPGA is a separate **25-package track**: **15 ranked packages (ranks 71–85)** plus **10 popular domestic FPGA extensions** (`firmware/fpga/catalog_china_popular.json`) covering **AMD/Xilinx, Intel FPGA, Lattice, Microchip PolarFire, Pango Micro (紫光同创), Gowin (高云), Anlogic (安路), Fudan Micro (复旦微), CME Jingwei (京微齐力), Tang, and Efinix** families. Each FPGA package provides the shared vendor-neutral SPI Mode-1 + 4/6/8-channel frame RTL, a self-checking RTL testbench, a complete top-level 49-byte CRC-16 UART streaming demo (`examples/ads1299_fpga_demo_top.v` + `ads1299_fpga_demo_tb.v`, simulated with Icarus Verilog), platform constraint template, and explicit validation record.
 
-The roadmap is intentionally broad, but the repository distinguishes **roadmap coverage** from **verified support**.
+Linux compute boards (`firmware/linux_compute/Rockchip/`) cover **6 Rockchip SoC families** (`RK3288`, `RK3399`, `RK3566`, `RK3568`, `RK3576`, `RK3588`) with full CLI acquisition/export/simulation demos (`ads1299_linux_demo.c`) and board-config contract tests.
+
+The roadmap is intentionally broad, but the repository distinguishes **host-verified / simulated demos** from **target-toolchain Compiles** and **physical Bench-tested support**.
 
 ### Validation labels
 

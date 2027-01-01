@@ -36,15 +36,23 @@ hardware/build result is not.
 ## Maintainer checks
 
 ```bash
-python tests/validate_mcu_catalog.py
-python tests/validate_fpga_ecosystem.py
+python3 tests/validate_mcu_catalog.py
+python3 tests/validate_fpga_ecosystem.py
+python3 tests/validate_transport_layer.py
+python3 tests/validate_mcu_bindings.py
+python3 tests/validate_all_full_demos.py
 ```
 
-Cross-platform edits must be made in the generators under `tools/` and then
-regenerated, preventing 85 MCU/SoC/DSP targets or 15 FPGA packages from drifting.
+Cross-platform edits are maintained through the generators under `tools/`
+(`maintain_ads1299_ecosystem.py`, `add_china_popular_targets.py`,
+`upgrade_mcu_templates.py`, `generate_full_demos.py`), keeping all **210 MCU/RISC-V**
+targets, **25 FPGA** packages (15 ranked + 10 domestic extensions), **6 Rockchip
+Linux** targets, and **6 transport backends** consistent without drift.
 The continuous rank index is `ecosystem_catalog.json` / `ECOSYSTEM_100.md`.
-# Linux 算力板扩展入口
+
+## Linux 算力板扩展入口
 
 [linux_compute/](linux_compute/README.md) 独立维护 Rockchip 等 Linux 算力板的
-ADS1299 接入规划，与 mcu/、fpga/ 并列。当前六个 SoC 候选均为 Planned，
-不计入原有 1–100 排名或已验证支持数量。
+ADS1299 接入实现（`RK3288`、`RK3399`、`RK3566`、`RK3568`、`RK3576`、`RK3588`），
+与 `mcu/`、`fpga/` 并列，每款均包含 Linux spidev/gpiochip 驱动、`board_config.h`
+契约单测与完整命令行采集/仿真示例 `ads1299_linux_demo.c`。

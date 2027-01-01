@@ -40,9 +40,25 @@ Presence of Verilog source does not by itself imply synthesis, timing closure, b
 | 84 | Tang FPGA | GW series | `Tang_FPGA/GW_Series_Reference` | Reference |
 | 85 | Efinix | Titanium | `Efinix/Titanium_Reference` | Reference |
 
-Every package contains the same vendor-neutral Mode-1 SPI byte engine,
-transaction controller, 4/6/8-channel frame parser and self-checking
-testbench. Only constraint syntax and integration documentation differ.
+## Domestic Popular FPGA Extensions (`catalog_china_popular.json`)
+
+| Vendor | Family | Package | Constraint | Status |
+|---|---|---|---|---|
+| Pango Micro (紫光同创) | Logos PGL22G | `Pango_Micro/PGL22G_Reference` | `.fdc` | Reference |
+| Pango Micro (紫光同创) | Logos PGL50H | `Pango_Micro/PGL50H_Reference` | `.fdc` | Reference |
+| Pango Micro (紫光同创) | Logos-2 PG2L100H | `Pango_Micro/PG2L100H_Reference` | `.fdc` | Reference |
+| Gowin (高云半导体) | Arora-V GW5A | `Gowin/GW5A_Reference` | `.cst` | Reference |
+| Gowin (高云半导体) | LittleBee GW1NSR | `Gowin/GW1NSR_Reference` | `.cst` | Reference |
+| Anlogic (安路科技) | ELF2 EF2L45 | `Anlogic/EF2_Reference` | `.adc` | Reference |
+| Anlogic (安路科技) | PHOENIX PH1A90 | `Anlogic/PH1A_Reference` | `.adc` | Reference |
+| Fudan Micro (复旦微电子) | FMQL45T PSOC | `Fudan_Micro/FMQL_Reference` | `.xdc` | Reference |
+| Fudan Micro (复旦微电子) | JFM7K325T | `Fudan_Micro/JFM7K_Reference` | `.xdc` | Reference |
+| CME Jingwei (京微齐力) | HME-M7 | `CME_Jingwei/HME_M7_Reference` | `.pdc` | Reference |
+
+Every one of the **25 FPGA packages** contains the identical vendor-neutral Mode-1 SPI byte engine,
+transaction controller, 4/6/8-channel frame parser, self-checking RTL testbench (`tb/simulation_tb.v`),
+AND a complete end-to-end top-level acquisition + hardware CRC-16 49-byte packetizer + UART TX demo
+(`examples/ads1299_fpga_demo_top.v` + `examples/ads1299_fpga_demo_tb.v`), all verified in Icarus Verilog simulation.
 
 Register definitions and configuration policy remain in `core_driver/ads1299`.
-No package claims simulation, synthesis, timing closure or hardware testing.
+Physical synthesis, timing closure, and hardware bench testing remain separate per-board steps.

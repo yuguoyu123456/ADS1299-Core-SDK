@@ -1,15 +1,15 @@
-# ADS1299 MCU Port Ecosystem
+# ADS1299 MCU & RISC-V Port Ecosystem
 
-第 101–200 项已建立为独立的 Planned 扩展清单：
-[查看 100 个新增 MCU 目录](ECOSYSTEM_101_200.md)。
-机器可读元信息在 `catalog_101_200.json`。这些是后续开发候选，
-编号不表示全球销量排名，通用模板尚未绑定各平台官方 SDK。
-本树包含原清单的 85 个目标和新增 100 个 Planned 目录，共 185 个目标目录。
+本目录共包含 **210 个 MCU / RISC-V / SoC / DSP 目标目录**：
+- **1–100 核心排名清单中的 85 个目标**：[`catalog.json`](catalog.json)
+- **101–200 扩展清单（100 个目标）**：[`ECOSYSTEM_101_200.md`](ECOSYSTEM_101_200.md) / [`catalog_101_200.json`](catalog_101_200.json)
+- **201–225 国产热门高出货量扩展清单（25 个目标）**：[`catalog_china_popular.json`](catalog_china_popular.json)（覆盖沁恒 WCH、兆易创新 GD32、先楫 HPMicro、合宙 AirM2M、武汉芯源 CW32、联盛德 W801、雅特力、小华、普冉、宏晶 AI8051U、博流、算能 Milk-V、嘉楠 K230）
 
-Linux compute-board planning is maintained separately in
-[Linux compute boards](../linux_compute/README.md), initially covering
-six Rockchip SoC families. These Planned extensions are outside ranks 1–100
-and are not included in the 85 ranked packages or validated-support counts.
+全部 **210 个芯片目录** 均提供完整 6 阶段端到端应用示例 `examples/*_full_demo.c`（内置 `-DADS1299_DEMO_HOST_SIMULATION` 虚拟 ADS1299-8 仿真模式），159 个绑定目标同时提供 `board_ads1299_config.h`、`board_ads1299_binding.{h,c}`、厂商真实 SDK 可选适配层、5 套渐进示例及 3 套主机单元测试。
+
+Linux compute-board support is maintained separately in
+[Linux compute boards](../linux_compute/README.md), covering six Rockchip SoC
+families (`RK3288`, `RK3399`, `RK3566`, `RK3568`, `RK3576`, `RK3588`).
 
 This tree is the hardware-adaptation layer between the controller-independent
 ADS1299 Core and a user's official MCU SDK project. It is not a vendor-SDK

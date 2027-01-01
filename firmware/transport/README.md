@@ -21,14 +21,14 @@ sequence gaps and reconnect behaviour must be visible to the application.
 
 ## Backends
 
-| Backend | Directory | Intended boundary |
+| Backend | Directory | Implementation & Boundary |
 |---|---|---|
-| UART | `uart/` | byte stream supplied by the vendor SDK |
-| USB | `usb/` | CDC/bulk endpoint supplied by the vendor SDK |
-| BLE | `ble/` | notification transport with negotiated payload size |
-| Wi-Fi | `wifi/` | TCP/UDP socket supplied by the network stack |
-| Ethernet | `ethernet/` | TCP/UDP socket supplied by the network stack |
-| LSL | `lsl/` | host-side bridge; not an MCU protocol implementation |
+| UART | `uart/` | `ads1299_transport_uart.[ch]` — baud floor check, non-blocking chunk write & byte counters |
+| USB | `usb/` | `ads1299_transport_usb.[ch]` — FS 64B / HS 512B MPS chunking & disconnect guard |
+| BLE | `ble/` | `ads1299_transport_ble.[ch]` — `ATT_MTU - 3` fragmentation, dynamic MTU update & subscription guard |
+| Wi-Fi | `wifi/` | `ads1299_transport_wifi.[ch]` — stream/datagram MTU chunking & offline guard |
+| Ethernet | `ethernet/` | `ads1299_transport_ethernet.[ch]` — socket payload chunking & link-down guard |
+| LSL | `lsl/` | `ads1299_lsl_bridge.py` — host-side 49-byte CRC-16 packet decoder & `pylsl` outlet bridge |
 
-The repository does not bundle vendor middleware or claim these backends are
-bench-tested. Each platform must retain its own truthful validation status.
+All five C backend adapters are verified on host by `tests/c/test_ads1299_transport_backends.c`
+without bundling vendor middleware or claiming physical bench testing.

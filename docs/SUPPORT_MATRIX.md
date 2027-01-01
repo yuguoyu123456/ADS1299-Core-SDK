@@ -46,6 +46,20 @@ and the rule that Port source contains no ADS1299 register/configuration logic.
 | Anlogic | EG4 | ADC | Reference |
 | Efinix | Titanium | SDC | Reference |
 
-All 15 packages share the same vendor-neutral RTL and self-checking
-testbench. Run `python tests/validate_fpga_ecosystem.py` to detect RTL drift,
-missing files, generated artifacts and register-policy leakage.
+All **25 FPGA packages** (15 ranked 71–85 plus 10 domestic extensions in [`firmware/fpga/catalog_china_popular.json`](../firmware/fpga/catalog_china_popular.json): Pango Micro `PGL22G`/`PGL50H`/`PG2L100H`, Gowin `GW5A`/`GW1NSR`, Anlogic `EF2`/`PH1A`, Fudan Micro `FMQL`/`JFM7K`, CME Jingwei `HME_M7`) share the identical vendor-neutral RTL, self-checking testbench, and top-level 49-byte CRC-16 UART streaming demo (`examples/ads1299_fpga_demo_top.v` + `ads1299_fpga_demo_tb.v`), all verified with Icarus Verilog.
+
+## Extended MCU/RISC-V, Linux SBC & Transport Verification
+
+- **MCU/RISC-V total**: **210 target directories** (85 ranked + 100 101–200 extensions + 25 popular domestic MCU/RISC-V targets in [`firmware/mcu/catalog_china_popular.json`](../firmware/mcu/catalog_china_popular.json)). Every single target includes a host-executable 6-stage demo (`examples/*_full_demo.c`); 159 targets also include validated fail-closed board bindings, opt-in vendor SDK adapters, 5 progressive examples, and 3 host contract tests.
+- **Linux Compute (`firmware/linux_compute/Rockchip/`)**: 6 Rockchip SoCs (`RK3288`, `RK3399`, `RK3566`, `RK3568`, `RK3576`, `RK3588`) with board-config contract tests and CLI acquisition/simulation demos (`ads1299_linux_demo.c`).
+- **Transport backends (`firmware/transport/`)**: UART, USB, BLE, Wi-Fi, Ethernet C adapters (`tests/c/test_ads1299_transport_backends.c`) and host LSL bridge (`lsl/ads1299_lsl_bridge.py`).
+
+Run the full host verification suite:
+
+```bash
+python3 tests/validate_mcu_catalog.py
+python3 tests/validate_fpga_ecosystem.py
+python3 tests/validate_transport_layer.py
+python3 tests/validate_mcu_bindings.py
+python3 tests/validate_all_full_demos.py
+```
