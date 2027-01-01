@@ -1,0 +1,13 @@
+schema: 1
+rank: 215
+vendor: "WHXY"
+family: "CW32F030"
+mcu: "CW32F030"
+architecture: "Arm Cortex-M0+"
+board: "Select an official CW32F030 evaluation board"
+official_sdk: "CW32F030 Standard Peripheral Library"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

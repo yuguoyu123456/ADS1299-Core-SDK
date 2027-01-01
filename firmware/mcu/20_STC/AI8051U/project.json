@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 220,
+  "path": "20_STC/AI8051U",
+  "vendor": "STC",
+  "family": "AI8051U",
+  "mcu": "AI8051U",
+  "board": "Select an official AI8051U evaluation board",
+  "architecture": "32-bit/8-bit Dual-Mode 8051U + DMA/USB",
+  "sdk": "STC AI8051U Library / Keil C251",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "宏晶新一代爆款 32 位兼容增强型内核，带高速 SPI/DMA/USB",
+  "official_source": "https://www.stcai.com/",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

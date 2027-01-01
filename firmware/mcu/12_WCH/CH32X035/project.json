@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 202,
+  "path": "12_WCH/CH32X035",
+  "vendor": "WCH",
+  "family": "CH32X035",
+  "mcu": "CH32X035",
+  "board": "Select an official CH32X035 evaluation board",
+  "architecture": "QingKe V4C RISC-V (RV32IMAC)",
+  "sdk": "WCH EVT / MounRiver Studio",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "热门高出货量 RISC-V，集成 USB PD/运放，性价比极高",
+  "official_source": "https://www.wch-ic.com/products/CH32X035.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 205,
+  "path": "12_WCH/CH592",
+  "vendor": "WCH",
+  "family": "CH592",
+  "mcu": "CH592",
+  "board": "Select an official CH592 evaluation board",
+  "architecture": "QingKe V4C RISC-V + BLE 5.4",
+  "sdk": "WCH BLE EVT / MounRiver Studio",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "新一代超低功耗国产 RISC-V + BLE 5.4 高出货型号",
+  "official_source": "https://www.wch-ic.com/products/CH592.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

@@ -1,0 +1,13 @@
+schema: 1
+rank: 205
+vendor: "WCH"
+family: "CH592"
+mcu: "CH592"
+architecture: "QingKe V4C RISC-V + BLE 5.4"
+board: "Select an official CH592 evaluation board"
+official_sdk: "WCH BLE EVT / MounRiver Studio"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

@@ -1,0 +1,13 @@
+schema: 1
+rank: 220
+vendor: "STC"
+family: "AI8051U"
+mcu: "AI8051U"
+architecture: "32-bit/8-bit Dual-Mode 8051U + DMA/USB"
+board: "Select an official AI8051U evaluation board"
+official_sdk: "STC AI8051U Library / Keil C251"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

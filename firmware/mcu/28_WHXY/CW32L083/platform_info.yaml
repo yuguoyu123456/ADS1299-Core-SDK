@@ -1,0 +1,13 @@
+schema: 1
+rank: 216
+vendor: "WHXY"
+family: "CW32L083"
+mcu: "CW32L083"
+architecture: "Arm Cortex-M0+ Low-Power"
+board: "Select an official CW32L083 evaluation board"
+official_sdk: "CW32L083 Standard Peripheral Library"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

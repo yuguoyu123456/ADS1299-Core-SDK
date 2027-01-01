@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 223,
+  "path": "29_WinnerMicro/W801",
+  "vendor": "WinnerMicro",
+  "family": "W801",
+  "mcu": "W801",
+  "board": "Select an official W801 evaluation board",
+  "architecture": "XT804 32-bit (240 MHz) + Wi-Fi/BLE",
+  "sdk": "WinnerMicro WM-SDK",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国内超高性价比 240 MHz 无线 IoT MCU",
+  "official_source": "https://www.winnermicro.com/html/1/156/158/558.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

@@ -1,0 +1,13 @@
+schema: 1
+rank: 213
+vendor: "AirM2M"
+family: "Air001"
+mcu: "Air001"
+architecture: "Arm Cortex-M0+"
+board: "Select an official Air001 evaluation board"
+official_sdk: "Air001 HAL / Arduino / LuatOS"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

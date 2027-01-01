@@ -1,0 +1,13 @@
+schema: 1
+rank: 214
+vendor: "AirM2M"
+family: "Air32F103"
+mcu: "Air32F103"
+architecture: "Arm Cortex-M3 (216 MHz)"
+board: "Select an official Air32F103 evaluation board"
+official_sdk: "Air32F103 Standard Library"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

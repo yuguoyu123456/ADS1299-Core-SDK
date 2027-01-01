@@ -1,0 +1,13 @@
+schema: 1
+rank: 212
+vendor: "HPMicro"
+family: "HPM6750"
+mcu: "HPM6750"
+architecture: "Dual-Core Andes D45 RISC-V (816 MHz)"
+board: "Select an official HPM6750 evaluation board"
+official_sdk: "HPMicro hpm_sdk"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

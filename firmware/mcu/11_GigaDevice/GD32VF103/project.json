@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 209,
+  "path": "11_GigaDevice/GD32VF103",
+  "vendor": "GigaDevice",
+  "family": "GD32VF103",
+  "mcu": "GD32VF103",
+  "board": "Select an official GD32VF103 evaluation board",
+  "architecture": "Nuclei Bumblebee RISC-V (RV32IMAC)",
+  "sdk": "GD32VF103 Firmware Library / Nuclei SDK",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国内最早大规模普及的量产级 RISC-V 通用 MCU",
+  "official_source": "https://www.gigadevice.com/product/mcu/risc-v/gd32vf103",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

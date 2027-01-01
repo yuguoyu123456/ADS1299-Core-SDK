@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 214,
+  "path": "27_AirM2M/Air32F103",
+  "vendor": "AirM2M",
+  "family": "Air32F103",
+  "mcu": "Air32F103",
+  "board": "Select an official Air32F103 evaluation board",
+  "architecture": "Arm Cortex-M3 (216 MHz)",
+  "sdk": "Air32F103 Standard Library",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "216 MHz 高频大内存国产 Cortex-M3，开源社区极活跃",
+  "official_source": "https://wiki.luatos.com/chips/air32f103/index.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

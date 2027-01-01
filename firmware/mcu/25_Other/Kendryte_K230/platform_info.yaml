@@ -1,0 +1,13 @@
+schema: 1
+rank: 225
+vendor: "Canaan / Kendryte"
+family: "Kendryte_K230"
+mcu: "Kendryte_K230"
+architecture: "T-Head C908 Dual-Core RISC-V + KPU"
+board: "Select an official Kendryte_K230 evaluation board"
+official_sdk: "CanMV / K230 SDK"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

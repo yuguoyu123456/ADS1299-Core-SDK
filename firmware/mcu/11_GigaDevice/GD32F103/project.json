@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 206,
+  "path": "11_GigaDevice/GD32F103",
+  "vendor": "GigaDevice",
+  "family": "GD32F103",
+  "mcu": "GD32F103",
+  "board": "Select an official GD32F103 evaluation board",
+  "architecture": "Arm Cortex-M3",
+  "sdk": "GD32F10x Firmware Library",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国内出货量最大的经典 Cortex-M3 MCU 之一",
+  "official_source": "https://www.gigadevice.com/product/mcu/arm-cortex-m3/gd32f103",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

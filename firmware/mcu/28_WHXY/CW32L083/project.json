@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 216,
+  "path": "28_WHXY/CW32L083",
+  "vendor": "WHXY",
+  "family": "CW32L083",
+  "mcu": "CW32L083",
+  "board": "Select an official CW32L083 evaluation board",
+  "architecture": "Arm Cortex-M0+ Low-Power",
+  "sdk": "CW32L083 Standard Peripheral Library",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "超低功耗国产 M0+，面向便携电池供电生理信号采集",
+  "official_source": "https://www.whxy.com/products/cw32l083/",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

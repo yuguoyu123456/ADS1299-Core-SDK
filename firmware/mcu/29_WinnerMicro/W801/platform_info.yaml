@@ -1,0 +1,13 @@
+schema: 1
+rank: 223
+vendor: "WinnerMicro"
+family: "W801"
+mcu: "W801"
+architecture: "XT804 32-bit (240 MHz) + Wi-Fi/BLE"
+board: "Select an official W801 evaluation board"
+official_sdk: "WinnerMicro WM-SDK"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

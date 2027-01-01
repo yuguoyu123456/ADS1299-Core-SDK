@@ -1,0 +1,13 @@
+schema: 1
+rank: 207
+vendor: "GigaDevice"
+family: "GD32F407"
+mcu: "GD32F407"
+architecture: "Arm Cortex-M4F"
+board: "Select an official GD32F407 evaluation board"
+official_sdk: "GD32F4xx Firmware Library"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

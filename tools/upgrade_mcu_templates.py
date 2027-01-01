@@ -1287,6 +1287,151 @@ def get_sdk_profile(vendor_dir: str, mcu_name: str) -> SdkProfile:
             ),
         )
 
+    # --- HPMicro (先楫半导体 RISC-V) ---
+    if v == "26_HPMicro":
+        return SdkProfile(
+            sdk_slug="hpm_sdk",
+            sdk_name="HPMicro hpm_sdk (RISC-V)",
+            build_doc="HPM_SDK_BUILD.md",
+            macro_suffix="HPM_SDK_ADAPTER",
+            header_block='#include "hpm_spi_drv.h"\n#include "hpm_gpio_drv.h"\n#include "hpm_clock_drv.h"\n\nextern SPI_Type *ads1299_board_get_spi(int32_t instance);\nextern void ads1299_board_gpio_write(int32_t pin_id, int level);\nextern int ads1299_board_gpio_read(int32_t pin_id);',
+            ctx_fields="    SPI_Type *spi;",
+            spi_xfer_body="""    spi_control_config_t ctrl = {0};
+    if (ctx->spi == NULL) {
+        return -1;
+    }
+    spi_master_get_default_control_config(&ctrl);
+    ctrl.master_config.cmd_enable = false;
+    ctrl.master_config.addr_enable = false;
+    ctrl.common_config.trans_mode = (tx && rx) ? spi_trans_write_read_together
+                                  : (tx ? spi_trans_write_only : spi_trans_read_only);
+    hpm_stat_t st = spi_transfer(ctx->spi, &ctrl, NULL, NULL,
+                                 (uint8_t *)tx, tx ? (uint32_t)len : 0u,
+                                 rx, rx ? (uint32_t)len : 0u);
+    return (st == status_success) ? 0 : -1;""",
+            pin_write_body="    ads1299_board_gpio_write(raw, level ? 1 : 0);",
+            pin_read_body="    return ads1299_board_gpio_read(raw) ? 1 : 0;",
+            delay_us_body="    clock_cpu_delay_us(delay_us);",
+            init_body="""    g_ctx.spi = ads1299_board_get_spi(cfg->spi_instance);
+    if (g_ctx.spi == NULL) {
+        return -3;
+    }""",
+            build_notes=(
+                f"Use HPMicro official `hpm_sdk` (RISC-V GCC / Segger Embedded Studio) for {m}. "
+                "Configure `spi_format_config_t` with `cpol = spi_sclk_low_idle` (CPOL=0), "
+                "`cpha = spi_sclk_sampling_even_clk_edges` (CPHA=1), `lsb = false` (MSB-first), 8-bit, software CS."
+            ),
+        )
+
+    # --- AirM2M / LuatOS (合宙) ---
+    if v == "27_AirM2M":
+        return SdkProfile(
+            sdk_slug="air_hal",
+            sdk_name="AirM2M Official HAL / SDK",
+            build_doc="AIRM2M_BUILD.md",
+            macro_suffix="AIRM2M_HAL_ADAPTER",
+            header_block='#include "air_board_hal.h"\n\nextern SPI_HandleTypeDef *ads1299_board_get_spi(int32_t instance);\nextern void ads1299_board_gpio_write(int32_t pin_id, int level);\nextern int ads1299_board_gpio_read(int32_t pin_id);\nextern void ads1299_board_delay_us(uint32_t us);',
+            ctx_fields="    SPI_HandleTypeDef *hspi;",
+            spi_xfer_body="""    if (ctx->hspi == NULL) {
+        return -1;
+    }
+    HAL_StatusTypeDef st;
+    if (tx != NULL && rx != NULL) {
+        st = HAL_SPI_TransmitReceive(ctx->hspi, (uint8_t *)tx, rx, (uint16_t)len, 100u);
+    } else if (tx != NULL) {
+        st = HAL_SPI_Transmit(ctx->hspi, (uint8_t *)tx, (uint16_t)len, 100u);
+    } else if (rx != NULL) {
+        st = HAL_SPI_Receive(ctx->hspi, rx, (uint16_t)len, 100u);
+    } else {
+        return -1;
+    }
+    return (st == HAL_OK) ? 0 : -1;""",
+            pin_write_body="    ads1299_board_gpio_write(raw, level ? 1 : 0);",
+            pin_read_body="    return ads1299_board_gpio_read(raw) ? 1 : 0;",
+            delay_us_body="    ads1299_board_delay_us(delay_us);",
+            init_body="""    g_ctx.hspi = ads1299_board_get_spi(cfg->spi_instance);
+    if (g_ctx.hspi == NULL) {
+        return -3;
+    }""",
+            build_notes=(
+                f"Use the AirM2M official C SDK for {m}. Configure SPI master in Mode 1 "
+                "(`SPI_POLARITY_LOW`, `SPI_PHASE_2EDGE`), `SPI_FIRSTBIT_MSB`, 8-bit, software NSS."
+            ),
+        )
+
+    # --- WHXY (武汉芯源 CW32) ---
+    if v == "28_WHXY":
+        return SdkProfile(
+            sdk_slug="cw32_spl",
+            sdk_name="WHXY CW32 Standard Peripheral Library",
+            build_doc="CW32_SPL_BUILD.md",
+            macro_suffix="CW32_SPL_ADAPTER",
+            header_block='#include "cw32_board_spi.h"\n\nextern SPI_TypeDef *ads1299_board_get_spi(int32_t instance);\nextern void ads1299_board_gpio_write(int32_t pin_id, int level);\nextern int ads1299_board_gpio_read(int32_t pin_id);\nextern void ads1299_board_delay_us(uint32_t us);',
+            ctx_fields="    SPI_TypeDef *spi;",
+            spi_xfer_body="""    if (ctx->spi == NULL) {
+        return -1;
+    }
+    for (size_t i = 0u; i < len; ++i) {
+        uint8_t out_b = (tx != NULL) ? tx[i] : 0x00u;
+        while (SPI_GetFlagStatus(ctx->spi, SPI_FLAG_TXE) == RESET) {}
+        SPI_SendData(ctx->spi, out_b);
+        while (SPI_GetFlagStatus(ctx->spi, SPI_FLAG_RXNE) == RESET) {}
+        uint8_t in_b = (uint8_t)SPI_ReceiveData(ctx->spi);
+        if (rx != NULL) {
+            rx[i] = in_b;
+        }
+    }
+    while (SPI_GetFlagStatus(ctx->spi, SPI_FLAG_BUSY) != RESET) {}
+    return 0;""",
+            pin_write_body="    ads1299_board_gpio_write(raw, level ? 1 : 0);",
+            pin_read_body="    return ads1299_board_gpio_read(raw) ? 1 : 0;",
+            delay_us_body="    ads1299_board_delay_us(delay_us);",
+            init_body="""    g_ctx.spi = ads1299_board_get_spi(cfg->spi_instance);
+    if (g_ctx.spi == NULL) {
+        return -3;
+    }""",
+            build_notes=(
+                f"Use the WHXY CW32 Standard Peripheral Library for {m}. Configure SPI in `SPI_Mode_Master`, "
+                "`SPI_CPOL_Low`, `SPI_CPHA_2Edge` (Mode 1), `SPI_FirstBit_MSB`, 8-bit, `SPI_NSS_Soft`."
+            ),
+        )
+
+    # --- WinnerMicro (联盛德 W801) ---
+    if v == "29_WinnerMicro":
+        return SdkProfile(
+            sdk_slug="wm_sdk",
+            sdk_name="WinnerMicro WM-SDK",
+            build_doc="WM_SDK_BUILD.md",
+            macro_suffix="WM_SDK_ADAPTER",
+            header_block='#include "wm_hostspi.h"\n#include "wm_gpio.h"\n\nextern void ads1299_board_delay_us(uint32_t us);',
+            ctx_fields="    uint8_t initialized;",
+            spi_xfer_body="""    if (tx != NULL && rx != NULL) {
+        for (size_t i = 0u; i < len; ++i) {
+            uint8_t t = tx[i];
+            uint8_t r = 0u;
+            if (tls_spi_read_with_cmd(&t, 1u, &r, 1u) != TLS_SPI_STATUS_OK) return -1;
+            rx[i] = r;
+        }
+        return 0;
+    } else if (tx != NULL) {
+        return (tls_spi_write(tx, (uint32_t)len) == TLS_SPI_STATUS_OK) ? 0 : -1;
+    } else if (rx != NULL) {
+        return (tls_spi_read(rx, (uint32_t)len) == TLS_SPI_STATUS_OK) ? 0 : -1;
+    }
+    return -1;""",
+            pin_write_body="    tls_gpio_write((enum tls_io_name)raw, level ? 1u : 0u);",
+            pin_read_body="    return tls_gpio_read((enum tls_io_name)raw) ? 1 : 0;",
+            delay_us_body="    ads1299_board_delay_us(delay_us);",
+            init_body="""    if (tls_spi_setup(TLS_SPI_MODE_1, TLS_SPI_CS_LOW, cfg->spi_hz) != TLS_SPI_STATUS_OK) {
+        return -3;
+    }
+    g_ctx.initialized = 1u;""",
+            build_notes=(
+                f"Use WinnerMicro WM-SDK for {m}. Configure `tls_spi_setup(TLS_SPI_MODE_1, ...)` "
+                "(CPOL=0, CPHA=1) and drive CS/RESET/PWDN/START via `tls_gpio`."
+            ),
+        )
+
     # --- 25_Other (24 specific sub-targets) ---
     if m.startswith("ARM_CortexM"):
         return SdkProfile(

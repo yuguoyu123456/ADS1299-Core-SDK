@@ -1,0 +1,13 @@
+schema: 1
+rank: 218
+vendor: "HDSC"
+family: "HC32L136"
+mcu: "HC32L136"
+architecture: "Arm Cortex-M0+ Ultra-Low-Power"
+board: "Select an official HC32L136 evaluation board"
+official_sdk: "HDSC HC32L13x DDL"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

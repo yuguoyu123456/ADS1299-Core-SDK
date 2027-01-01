@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 201,
+  "path": "12_WCH/CH32V103",
+  "vendor": "WCH",
+  "family": "CH32V103",
+  "mcu": "CH32V103",
+  "board": "Select an official CH32V103 evaluation board",
+  "architecture": "QingKe V3A RISC-V (RV32IMAC)",
+  "sdk": "WCH EVT / MounRiver Studio",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国产经典高出货量 RISC-V 通用 MCU，生态成熟",
+  "official_source": "https://www.wch-ic.com/products/CH32V103.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

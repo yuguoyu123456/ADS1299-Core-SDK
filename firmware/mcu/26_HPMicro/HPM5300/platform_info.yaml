@@ -1,0 +1,13 @@
+schema: 1
+rank: 210
+vendor: "HPMicro"
+family: "HPM5300"
+mcu: "HPM5300"
+architecture: "Andes D25F RISC-V (480 MHz)"
+board: "Select an official HPM5300 evaluation board"
+official_sdk: "HPMicro hpm_sdk"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

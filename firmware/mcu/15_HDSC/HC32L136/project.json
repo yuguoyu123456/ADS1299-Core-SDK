@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 218,
+  "path": "15_HDSC/HC32L136",
+  "vendor": "HDSC",
+  "family": "HC32L136",
+  "mcu": "HC32L136",
+  "board": "Select an official HC32L136 evaluation board",
+  "architecture": "Arm Cortex-M0+ Ultra-Low-Power",
+  "sdk": "HDSC HC32L13x DDL",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国产超低功耗标杆型号，便携设备出货量极大",
+  "official_source": "https://www.xhsc.com.cn/Productlist/info.aspx?itemid=1739",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

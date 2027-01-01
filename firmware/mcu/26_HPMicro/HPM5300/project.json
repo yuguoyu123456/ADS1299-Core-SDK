@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 210,
+  "path": "26_HPMicro/HPM5300",
+  "vendor": "HPMicro",
+  "family": "HPM5300",
+  "mcu": "HPM5300",
+  "board": "Select an official HPM5300 evaluation board",
+  "architecture": "Andes D25F RISC-V (480 MHz)",
+  "sdk": "HPMicro hpm_sdk",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国内爆火的高性价比 480 MHz RISC-V，适合高速多片 ADS1299",
+  "official_source": "https://www.hpmicro.com/product/detail-5300.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

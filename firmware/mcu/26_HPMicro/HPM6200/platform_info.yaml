@@ -1,0 +1,13 @@
+schema: 1
+rank: 211
+vendor: "HPMicro"
+family: "HPM6200"
+mcu: "HPM6200"
+architecture: "Andes D45 RISC-V (600 MHz)"
+board: "Select an official HPM6200 evaluation board"
+official_sdk: "HPMicro hpm_sdk"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

@@ -1,0 +1,13 @@
+schema: 1
+rank: 206
+vendor: "GigaDevice"
+family: "GD32F103"
+mcu: "GD32F103"
+architecture: "Arm Cortex-M3"
+board: "Select an official GD32F103 evaluation board"
+official_sdk: "GD32F10x Firmware Library"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

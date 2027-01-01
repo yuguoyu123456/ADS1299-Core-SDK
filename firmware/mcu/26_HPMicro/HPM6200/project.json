@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 211,
+  "path": "26_HPMicro/HPM6200",
+  "vendor": "HPMicro",
+  "family": "HPM6200",
+  "mcu": "HPM6200",
+  "board": "Select an official HPM6200 evaluation board",
+  "architecture": "Andes D45 RISC-V (600 MHz)",
+  "sdk": "HPMicro hpm_sdk",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "600 MHz 高性能国产 RISC-V，支持实时 DSP 滤波",
+  "official_source": "https://www.hpmicro.com/product/detail-6200.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

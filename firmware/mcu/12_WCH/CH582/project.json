@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 204,
+  "path": "12_WCH/CH582",
+  "vendor": "WCH",
+  "family": "CH582",
+  "mcu": "CH582",
+  "board": "Select an official CH582 evaluation board",
+  "architecture": "QingKe V4A RISC-V + BLE 5.3",
+  "sdk": "WCH BLE EVT / MounRiver Studio",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "爆款国产 RISC-V 蓝牙 5.3 MCU，广泛用于无线传感器",
+  "official_source": "https://www.wch-ic.com/products/CH582.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

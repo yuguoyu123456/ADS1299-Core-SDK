@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 222,
+  "path": "22_BouffaloLab/BL702",
+  "vendor": "Bouffalo Lab",
+  "family": "BL702",
+  "mcu": "BL702",
+  "board": "Select an official BL702 evaluation board",
+  "architecture": "RISC-V RV32IMACF + BLE/Zigbee",
+  "sdk": "Bouffalo SDK",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "高出货量国产 RISC-V BLE/USB 无线芯片",
+  "official_source": "https://www.bouffalolab.com/product/?type=detail&id=4",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

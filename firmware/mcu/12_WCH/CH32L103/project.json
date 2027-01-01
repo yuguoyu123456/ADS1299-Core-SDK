@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 203,
+  "path": "12_WCH/CH32L103",
+  "vendor": "WCH",
+  "family": "CH32L103",
+  "mcu": "CH32L103",
+  "board": "Select an official CH32L103 evaluation board",
+  "architecture": "QingKe V4C Low-Power RISC-V",
+  "sdk": "WCH EVT / MounRiver Studio",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "低功耗国产 RISC-V，适合便携可穿戴 EEG 采集",
+  "official_source": "https://www.wch-ic.com/products/CH32L103.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

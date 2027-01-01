@@ -1,0 +1,13 @@
+schema: 1
+rank: 203
+vendor: "WCH"
+family: "CH32L103"
+mcu: "CH32L103"
+architecture: "QingKe V4C Low-Power RISC-V"
+board: "Select an official CH32L103 evaluation board"
+official_sdk: "WCH EVT / MounRiver Studio"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

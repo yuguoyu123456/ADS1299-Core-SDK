@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 208,
+  "path": "11_GigaDevice/GD32F470",
+  "vendor": "GigaDevice",
+  "family": "GD32F470",
+  "mcu": "GD32F470",
+  "board": "Select an official GD32F470 evaluation board",
+  "architecture": "Arm Cortex-M4F (240 MHz)",
+  "sdk": "GD32F4xx Firmware Library",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "240 MHz 高主频国产 M4F，带大容量 SRAM/外设",
+  "official_source": "https://www.gigadevice.com/product/mcu/arm-cortex-m4/gd32f470",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

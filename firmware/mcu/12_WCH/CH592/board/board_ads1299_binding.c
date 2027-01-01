@@ -1,0 +1,69 @@
+#include "board_ads1299_binding.h"
+
+#include <stddef.h>
+
+/*
+ * Weak SDK seam for the CH592 board binding.
+ *
+ * A real WCH EVT SDK project supplies a strong definition of this
+ * function (for example via board/ch592_wch_evt_adapter.c) and
+ * translates cfg resource identifiers to board SPI and GPIO objects.
+ *
+ * Until a project provides the strong adapter, ch592_ads1299_make_hal()
+ * intentionally fails closed with CH592_ADS1299_BIND_ERR_SDK.
+ */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak))
+#endif
+int ch592_ads1299_sdk_make_hal(
+    const ch592_ads1299_board_config_t *cfg,
+    ads1299_platform_hal_t *out_hal)
+{
+    (void)cfg;
+    (void)out_hal;
+    return CH592_ADS1299_BIND_ERR_SDK;
+}
+
+int ch592_ads1299_make_hal(
+    const ch592_ads1299_board_config_t *cfg,
+    ads1299_platform_hal_t *out_hal)
+{
+    int rc;
+
+    if (cfg == NULL || out_hal == NULL) {
+        return CH592_ADS1299_BIND_ERR_ARGUMENT;
+    }
+
+    if (!ch592_ads1299_board_config_is_complete(cfg)) {
+        return CH592_ADS1299_BIND_ERR_CONFIG;
+    }
+
+    /* Fail closed: callers never receive stale callbacks after a failed bind. */
+    out_hal->user = NULL;
+    out_hal->spi_transfer = NULL;
+    out_hal->pin_write = NULL;
+    out_hal->pin_read = NULL;
+    out_hal->delay_us = NULL;
+
+    rc = ch592_ads1299_sdk_make_hal(cfg, out_hal);
+    if (rc != CH592_ADS1299_BIND_OK) {
+        out_hal->user = NULL;
+        out_hal->spi_transfer = NULL;
+        out_hal->pin_write = NULL;
+        out_hal->pin_read = NULL;
+        out_hal->delay_us = NULL;
+        return CH592_ADS1299_BIND_ERR_SDK;
+    }
+
+    if (out_hal->spi_transfer == NULL || out_hal->pin_write == NULL ||
+        out_hal->pin_read == NULL || out_hal->delay_us == NULL) {
+        out_hal->user = NULL;
+        out_hal->spi_transfer = NULL;
+        out_hal->pin_write = NULL;
+        out_hal->pin_read = NULL;
+        out_hal->delay_us = NULL;
+        return CH592_ADS1299_BIND_ERR_SDK;
+    }
+
+    return CH592_ADS1299_BIND_OK;
+}

@@ -1,0 +1,13 @@
+schema: 1
+rank: 221
+vendor: "Bouffalo Lab"
+family: "BL602"
+mcu: "BL602"
+architecture: "RISC-V RV32IMACF + Wi-Fi/BLE"
+board: "Select an official BL602 evaluation board"
+official_sdk: "Bouffalo SDK"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

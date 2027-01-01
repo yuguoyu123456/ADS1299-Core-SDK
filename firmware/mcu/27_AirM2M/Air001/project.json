@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 213,
+  "path": "27_AirM2M/Air001",
+  "vendor": "AirM2M",
+  "family": "Air001",
+  "mcu": "Air001",
+  "board": "Select an official Air001 evaluation board",
+  "architecture": "Arm Cortex-M0+",
+  "sdk": "Air001 HAL / Arduino / LuatOS",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国内极高出货量超低成本入门级 Cortex-M0+ MCU",
+  "official_source": "https://wiki.luatos.com/chips/air001/index.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

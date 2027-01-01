@@ -1,0 +1,13 @@
+schema: 1
+rank: 201
+vendor: "WCH"
+family: "CH32V103"
+mcu: "CH32V103"
+architecture: "QingKe V3A RISC-V (RV32IMAC)"
+board: "Select an official CH32V103 evaluation board"
+official_sdk: "WCH EVT / MounRiver Studio"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"

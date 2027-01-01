@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 212,
+  "path": "26_HPMicro/HPM6750",
+  "vendor": "HPMicro",
+  "family": "HPM6750",
+  "mcu": "HPM6750",
+  "board": "Select an official HPM6750 evaluation board",
+  "architecture": "Dual-Core Andes D45 RISC-V (816 MHz)",
+  "sdk": "HPMicro hpm_sdk",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "国产旗舰 816 MHz 双核 RISC-V，适合多通道 BCI 边缘计算",
+  "official_source": "https://www.hpmicro.com/product/detail-6750.html",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

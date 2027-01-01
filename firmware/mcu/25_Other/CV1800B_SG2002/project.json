@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "rank": 224,
+  "path": "25_Other/CV1800B_SG2002",
+  "vendor": "Sophgo / Milk-V",
+  "family": "CV1800B_SG2002",
+  "mcu": "CV1800B_SG2002",
+  "board": "Select an official CV1800B_SG2002 evaluation board",
+  "architecture": "T-Head C906 Dual-Core RISC-V",
+  "sdk": "Milk-V Duo SDK / FreeRTOS + Linux",
+  "tier": "C",
+  "status": "Planned",
+  "core": "../../../core_driver/ads1299",
+  "port": "ads1299_port",
+  "example": "examples/main_ads1299.c",
+  "selection_reason": "爆火国产 RISC-V 双核大小核（Linux + 实时 RTOS 小核直驱 SPI）",
+  "official_source": "https://milkv.io/duo",
+  "catalog_scope": "china_popular_extension",
+  "rank_meaning": "maintenance_id_not_sales_rank"
+}

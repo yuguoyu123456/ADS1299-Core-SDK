@@ -1,0 +1,13 @@
+schema: 1
+rank: 224
+vendor: "Sophgo / Milk-V"
+family: "CV1800B_SG2002"
+mcu: "CV1800B_SG2002"
+architecture: "T-Head C906 Dual-Core RISC-V"
+board: "Select an official CV1800B_SG2002 evaluation board"
+official_sdk: "Milk-V Duo SDK / FreeRTOS + Linux"
+sdk_version: "pin in the consuming official SDK project"
+compiler: "vendor-supported compiler"
+debugger: "vendor-supported debug probe"
+tier: "C"
+status: "Planned"
