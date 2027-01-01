@@ -1,0 +1,31 @@
+#include <assert.h>
+
+#include "../board/board_ads1299_config.h"
+
+int main(void)
+{
+    hc32f448_ads1299_board_config_t cfg =
+        hc32f448_ads1299_board_config_default();
+
+    assert(cfg.spi_hz == HC32F448_ADS1299_DEFAULT_SPI_HZ);
+    assert(!hc32f448_ads1299_board_config_is_complete(&cfg));
+
+    cfg.spi_instance = 0;
+    cfg.pin_cs = 1;
+    cfg.pin_drdy = 2;
+    cfg.pin_reset = 3;
+    cfg.pin_pwdn = 4;
+    cfg.pin_start = 5;
+    assert(hc32f448_ads1299_board_config_is_complete(&cfg));
+
+    cfg.spi_hz = 0u;
+    assert(!hc32f448_ads1299_board_config_is_complete(&cfg));
+
+    cfg.spi_hz = 4000001u;
+    assert(!hc32f448_ads1299_board_config_is_complete(&cfg));
+
+    cfg.spi_hz = 4000000u;
+    assert(hc32f448_ads1299_board_config_is_complete(&cfg));
+
+    return 0;
+}
