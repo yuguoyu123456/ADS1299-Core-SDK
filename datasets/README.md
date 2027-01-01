@@ -11,7 +11,14 @@ Large public datasets should normally **not** be committed directly to this repo
 - checksums where appropriate;
 - scripts that convert data into examples used by `eeg_analysis/` and `bci/`.
 
-Planned sections:
+## Available sections
 
-- `eeg/` — general EEG analysis datasets.
-- `bci/` — SSVEP, motor-imagery, P300 and other BCI datasets.
+- [`eeg/`](eeg/README.md) — general EEG dataset catalog + zero-dependency synthetic generator ([`generate_synthetic_ads1299_dataset.py`](eeg/generate_synthetic_ads1299_dataset.py)) outputting canonical 49-byte `.bin` and `.csv` files.
+- [`bci/`](bci/README.md) — SSVEP (Tsinghua / BETA), motor-imagery (BCI Competition IV 2a/2b), and P300 (BNCI Horizon 2020) benchmark catalog.
+
+Quick offline check:
+
+```bash
+python3 datasets/eeg/generate_synthetic_ads1299_dataset.py --paradigm alpha --seconds 4 --out-prefix /tmp/ads1299_alpha
+python3 pc_tools/python/packet_replay.py /tmp/ads1299_alpha.bin --summary
+```

@@ -4,9 +4,11 @@ Computer-side tools for receiving, checking, recording and visualizing ADS1299-C
 
 ## Start here
 
-- `PROTOCOL.md` — common packet format used by MCU/FPGA projects.
-- `python/` — packet decoding, recording, plotting and analysis-side utilities.
+- `PROTOCOL.md` — canonical 49-byte CRC-16 packet format used across MCU, FPGA, and Linux SBC targets.
+- `python/packet.py` — reusable Python packet encoder/decoder matching `firmware/common/data_packet/`.
+- `python/packet_replay.py` — zero-dependency CLI tool to CRC-verify, summarize µV statistics, and convert `.bin` captures into `.csv`.
+- `python/serial_reader.py`, `python/record_csv.py`, `python/live_plot.py` — live serial streaming, recording, and plotting utilities.
 
-The PC layer is intentionally independent of the selected controller. STM32, ESP32, RP2040, FPGA and future platforms should emit the same logical packet format so one host toolchain can be reused.
+The PC layer is intentionally independent of the selected controller. All 210 MCU, 25 FPGA, and 6 Linux compute targets share this exact 49-byte wire format.
 
-Firmware-side packet encoding code lives under `firmware/common/data_packet/`; this folder focuses on the computer side.
+Firmware-side packet encoding lives under `firmware/common/data_packet/`; transport backend adapters (UART/USB/BLE/Wi-Fi/Ethernet/LSL) live under `firmware/transport/`.
