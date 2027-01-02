@@ -11,6 +11,7 @@ module simulation_tb;
     wire [7:0] spi_rx;
     wire spi_busy, spi_done, spi_sclk, spi_mosi;
     integer i;
+    reg saw_err;
 
     frame_parser #(.CHANNEL_COUNT(8)) parser(
         .clk(clk), .rst_n(rst_n), .frame_start(frame_start),
@@ -50,6 +51,8 @@ module simulation_tb;
         wait(ctrl_rx_valid);
         if (ctrl_rx_byte !== 8'hA5) $fatal(1, "controller/SPI loopback mismatch");
         if (!ctrl_cs_n || ctrl_busy) $fatal(1, "controller transaction did not close");
+
+        // Valid 27-byte ADS1299-8 frame
         @(negedge clk); frame_start = 1;
         @(negedge clk); frame_start = 0;
         send_byte(8'hC0); send_byte(8'h00); send_byte(8'h00);
@@ -59,6 +62,18 @@ module simulation_tb;
         if (channels[191:184] !== 8'h01 || channels[7:0] !== 8'h18)
             $fatal(1, "channel byte order mismatch");
         if (frame_error) $fatal(1, "unexpected frame error");
+
+        // Corrupted status header (8'h00 != 4'hC*) must pulse frame_error and suppress frame_valid
+        saw_err = 0;
+        @(negedge clk); frame_start = 1;
+        @(negedge clk); frame_start = 0;
+        @(negedge clk); byte_data = 8'h00; byte_valid = 1;
+        @(posedge clk); #1; if (frame_error) saw_err = 1;
+        @(negedge clk); byte_valid = 0;
+        for (i = 1; i <= 26; i = i + 1) send_byte(8'hAA);
+        if (!saw_err) $fatal(1, "bad header did not assert frame_error");
+        if (frame_valid) $fatal(1, "corrupted header erroneously asserted frame_valid");
+
         $display("ADS1299 FPGA parser test passed");
         $finish;
     end

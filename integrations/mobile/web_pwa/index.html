@@ -3,50 +3,480 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1320" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>ADS1299-Core Web Viewer</title>
+  <title>ADS1299-Core EEG &amp; BCI Instrument Viewer</title>
+  <script>
+    (() => {
+      try {
+        const pref = localStorage.getItem('ads1299_theme') || 'system';
+        if (pref === 'light' || pref === 'dark') {
+          document.documentElement.dataset.theme = pref;
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
-    :root { color-scheme: light dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-    body { margin: 0; padding: 20px; max-width: 1200px; margin-inline: auto; }
-    h1 { margin-bottom: 4px; }
-    .sub { opacity: .75; margin-top: 0; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
-    input { min-width: 260px; padding: 8px; }
-    button { padding: 8px 14px; cursor: pointer; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
-    .card { border: 1px solid rgba(127,127,127,.35); border-radius: 8px; padding: 10px; }
-    canvas { width: 100%; height: 560px; border: 1px solid rgba(127,127,127,.35); border-radius: 8px; display: block; }
+    :root {
+      color-scheme: light dark;
+      --bg-page: #f6f8fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf2f7;
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --ok: #059669;
+      --warn: #d97706;
+      --err: #dc2626;
+      --grid-line: rgba(100, 116, 139, 0.22);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #0b1320;
+        --bg-surface: #111c2d;
+        --bg-subtle: #18263c;
+        --text-primary: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border-color: #263854;
+        --accent: #38bdf8;
+        --accent-strong: #0284c7;
+        --ok: #10b981;
+        --warn: #f59e0b;
+        --err: #ef4444;
+        --grid-line: rgba(148, 163, 184, 0.20);
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-page: #f6f8fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf2f7;
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #0b1320;
+      --bg-surface: #111c2d;
+      --bg-subtle: #18263c;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #263854;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --grid-line: rgba(148, 163, 184, 0.20);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root:not([data-theme]) {
+        --bg-page: light-dark(#f6f8fb, #0b1320);
+        --bg-surface: light-dark(#ffffff, #111c2d);
+        --bg-subtle: light-dark(#edf2f7, #18263c);
+        --text-primary: light-dark(#0f172a, #f1f5f9);
+        --text-muted: light-dark(#475569, #94a3b8);
+        --border-color: light-dark(#cbd5e1, #263854);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      padding: clamp(12px, 2vw, 24px);
+      max-width: 1440px;
+      margin-inline: auto;
+      line-height: 1.45;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      container-type: inline-size;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input, select, button {
+      font: inherit;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 7px 11px;
+    }
+
+    input[type="text"] { min-width: 210px; }
+    input[type="number"] { width: 76px; font-variant-numeric: tabular-nums; }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    button.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    button:hover { border-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .badge[data-status="live"] { color: var(--ok); border-color: var(--ok); }
+    .badge[data-status="warn"] { color: var(--warn); border-color: var(--warn); }
+    .badge[data-status="err"]  { color: var(--err); border-color: var(--err); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card strong {
+      font-size: 1.05rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .section-head small {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+    }
+
+    #plot { height: clamp(420px, 58dvh, 620px); }
+    #psdCanvas { height: 175px; }
+
+    .band-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .band-item {
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .band-track {
+      height: 54px;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin-bottom: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .band-fill {
+      width: 100%;
+      background: var(--accent);
+      height: 8%;
+      transition: height 120ms linear;
+    }
+
+    .head-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #headSvg {
+      width: min(100%, 250px);
+      height: auto;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    footer {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
-  <h1>ADS1299-Core Web Viewer</h1>
-  <p class="sub">Cross-platform WebSocket viewer for the ADS1299-Core integration gateway.</p>
+  <header>
+    <div>
+      <h1>ADS1299-Core EEG &amp; BCI Instrument Viewer</h1>
+      <p class="sub">8-Channel 24-Bit Biopotential Oscilloscope • WebSocket Gateway • Zero-Hardware Simulator • 49-Byte <code>.bin</code> Replay</p>
+    </div>
+    <div class="control-group">
+      <span id="state" class="badge" data-status="warn">Disconnected</span>
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect" aria-label="Color theme preference">
+        <option value="system">System</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+  </header>
 
-  <div class="toolbar">
-    <label for="wsUrl">Gateway:</label>
-    <input id="wsUrl" value="ws://127.0.0.1:8765" />
-    <button id="connectBtn">Connect</button>
-    <button id="clearBtn">Clear</button>
-    <span id="state">Disconnected</span>
-  </div>
+  <section class="panel toolbar" aria-label="Acquisition and display controls">
+    <div class="control-group">
+      <label for="wsUrl">Gateway</label>
+      <input id="wsUrl" type="text" value="ws://127.0.0.1:8765" aria-label="WebSocket gateway URL" />
+      <button id="connectBtn" class="primary" type="button">Connect</button>
+    </div>
 
-  <div class="stats">
-    <div class="card">Sequence<br><strong id="sequence">-</strong></div>
-    <div class="card">Timestamp (µs)<br><strong id="timestamp">-</strong></div>
-    <div class="card">Frames<br><strong id="frames">0</strong></div>
-    <div class="card">Sequence gaps<br><strong id="gaps">0</strong></div>
-    <div class="card">Status<br><strong id="status">-</strong></div>
-  </div>
+    <div class="control-group">
+      <label for="demoMode">Simulator</label>
+      <select id="demoMode" aria-label="Synthetic EEG paradigm">
+        <option value="alpha">Alpha 10 Hz (Eyes Closed)</option>
+        <option value="ssvep">SSVEP 12 Hz (Occipital)</option>
+        <option value="p300">P300 Oddball ERP</option>
+        <option value="cal">TI 1× Test Signal (±1875 µV)</option>
+      </select>
+      <button id="demoBtn" type="button">Start Demo</button>
+    </div>
 
-  <canvas id="plot" width="1200" height="560"></canvas>
+    <div class="control-group">
+      <label for="binInput">Replay <code>.bin</code></label>
+      <input id="binInput" type="file" accept=".bin,application/octet-stream" aria-label="Load 49-byte ADS1299 binary capture" />
+    </div>
 
-  <p><small>Development viewer. Raw channel values are displayed as ADC codes. Real hardware validation is tracked separately.</small></p>
+    <div class="control-group">
+      <label for="montageSelect">Montage</label>
+      <select id="montageSelect" aria-label="10-20 electrode montage preset">
+        <option value="general_8ch">General 8-CH (Fp1..O2)</option>
+        <option value="ssvep_8ch">SSVEP Occipital (POz..O2)</option>
+        <option value="mi_8ch">Motor Imagery (FC3..CP4)</option>
+        <option value="ear_8ch">Ear-EEG Around-Ear</option>
+      </select>
+      <label for="unitSelect">Units</label>
+      <select id="unitSelect" aria-label="Display units">
+        <option value="uv">µV (Calibrated)</option>
+        <option value="codes">Raw ADC Codes</option>
+      </select>
+      <label for="vrefInput">Vref (V)</label>
+      <input id="vrefInput" type="number" step="0.1" min="2.0" max="5.5" value="4.5" />
+      <label for="gainSelect">Gain</label>
+      <select id="gainSelect" aria-label="ADS1299 PGA gain">
+        <option value="1">1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="6">6×</option>
+        <option value="8">8×</option>
+        <option value="12">12×</option>
+        <option value="24" selected>24×</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button id="acToggleBtn" type="button" aria-pressed="true">DC Block: ON</button>
+      <button id="pauseBtn" type="button" aria-pressed="false">Freeze</button>
+      <button id="exportCsvBtn" type="button">Export CSV</button>
+      <button id="clearBtn" type="button">Clear</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Telemetry metrics">
+    <div class="card"><span>Sequence</span><strong id="sequence">-</strong></div>
+    <div class="card"><span>Timestamp (µs)</span><strong id="timestamp">-</strong></div>
+    <div class="card"><span>Valid Frames</span><strong id="frames">0</strong></div>
+    <div class="card"><span>Sequence Gaps</span><strong id="gaps">0</strong></div>
+    <div class="card"><span>CRC / Resync</span><strong id="crcStats">0 / 0 B</strong></div>
+    <div class="card"><span>Status Word</span><strong id="status">-</strong></div>
+    <div class="card"><span>LSB Resolution</span><strong id="lsbReadout">0.0224 µV</strong></div>
+  </section>
+
+  <main class="workspace">
+    <section class="panel" aria-label="8-channel stacked EEG waveform oscilloscope">
+      <div class="section-head">
+        <span>8-Channel Biopotential Waveforms (Okabe-Ito Accessible Palette)</span>
+        <small id="scaleReadout">Window: 500 samples (2.0 s @ 250 SPS)</small>
+      </div>
+      <canvas id="plot" width="1200" height="580"></canvas>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel" aria-label="Live FFT power spectrum and rhythmic bandpower">
+        <div class="section-head">
+          <span>256-pt Hann FFT Spectrum (0–60 Hz)</span>
+          <small id="peakFreqReadout">Peak: - Hz</small>
+        </div>
+        <canvas id="psdCanvas" width="420" height="175"></canvas>
+        <div class="band-bars" aria-label="Relative EEG bandpower">
+          <div class="band-item"><div class="band-track"><div id="barDelta" class="band-fill"></div></div>δ 1–4</div>
+          <div class="band-item"><div class="band-track"><div id="barTheta" class="band-fill"></div></div>θ 4–8</div>
+          <div class="band-item"><div class="band-track"><div id="barAlpha" class="band-fill"></div></div>α 8–13</div>
+          <div class="band-item"><div class="band-track"><div id="barBeta" class="band-fill"></div></div>β 13–30</div>
+          <div class="band-item"><div class="band-track"><div id="barGamma" class="band-fill"></div></div>γ 30–45</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="10-20 scalp montage and lead-off contact status">
+        <div class="section-head">
+          <span>10-20 Montage &amp; LOFF Status</span>
+          <small id="loffReadout">LOFF: All OK</small>
+        </div>
+        <div class="head-wrap">
+          <svg id="headSvg" viewBox="-120 -125 240 245" role="img" aria-label="2D 10-20 EEG head map">
+            <path d="M -16 -98 L 0 -116 L 16 -98" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.65"/>
+            <ellipse cx="-101" cy="0" rx="7" ry="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+            <ellipse cx="101" cy="0" rx="7" ry="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/>
+            <circle cx="0" cy="0" r="98" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.75"/>
+            <g id="headNodes"></g>
+          </svg>
+          <div id="dropzone" class="dropzone">
+            Drag &amp; drop any 49-byte ADS1299 <code>.bin</code> capture here to verify CRC-16 and replay waveforms offline.
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>ADS1299-Core-SDK Open-Source Reference Viewer (MIT). Research &amp; engineering instrument — not a certified medical device.</span>
+    <span>Protocol: <code>0xA5 0x5A v0</code> • 49-byte CRC-16/IBM-3740</span>
+  </footer>
 
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
     }
   </script>
 </body>

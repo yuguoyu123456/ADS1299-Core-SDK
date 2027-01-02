@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "device_family": "Texas Instruments ADS1299-4 / ADS1299-6 / ADS1299-8 (SBAS499C)",
+  "package": "TQFP-64 (PAG)",
+  "spi_contract": {
+    "mode": 1,
+    "cpol": 0,
+    "cpha": 1,
+    "bit_order": "MSB_FIRST",
+    "cs_control": "SOFTWARE_GPIO_ACTIVE_LOW",
+    "recommended_bringup_sclk_hz": 1000000,
+    "recommended_single_chip_sclk_hz": 4000000,
+    "max_sclk_dvdd_2v7_to_3v6_hz": 20000000,
+    "max_sclk_dvdd_1v8_to_2v7_hz": 15000000,
+    "min_cs_decode_delay_tcsd_ns": 60,
+    "min_sclk_to_cs_high_tsccs_tclk_cycles": 4,
+    "master_clock_fclk_hz": 2048000
+  },
+  "power_rails": {
+    "bipolar_split_supply": {
+      "AVDD_V": {"min": 2.25, "nom": 2.50, "max": 2.75},
+      "AVSS_V": {"min": -2.60, "nom": -2.50, "max": -2.40},
+      "DVDD_V": {"min": 1.80, "nom": 3.30, "max": 3.60},
+      "DGND_V": {"nom": 0.00}
+    },
+    "unipolar_single_supply": {
+      "AVDD_V": {"min": 4.75, "nom": 5.00, "max": 5.25},
+      "AVSS_V": {"nom": 0.00},
+      "DVDD_V": {"min": 1.80, "nom": 3.30, "max": 3.60},
+      "DGND_V": {"nom": 0.00}
+    },
+    "internal_diagnostic_checkpoints_above_AVSS": {
+      "VCAP1_above_AVSS_V": {"min": 1.10, "nom": 1.20, "max": 1.30, "note": "Primary pre-SPI silicon liveness check after PWDN=1 and t_POR"},
+      "VREFP_above_AVSS_V": {"min": 4.40, "nom": 4.50, "max": 4.60, "note": "Valid after CONFIG3.PD_REFBUF=1 and >=150 ms reference settling"}
+    }
+  },
+  "host_header_2x10_pinout": [
+    {"pin": 1, "signal": "DVDD", "direction": "power", "active": "3.3V_or_1.8V", "poka_yoke": "Square pad + white Pin-1 triangle silkscreen"},
+    {"pin": 2, "signal": "AVDD_IN", "direction": "power", "active": "+5V_or_+2.5V", "poka_yoke": "Keyed shrouded IDC-20 notch faces odd-pin side"},
+    {"pin": 3, "signal": "DGND", "direction": "ground", "active": "0V"},
+    {"pin": 4, "signal": "AVSS_IN", "direction": "power", "active": "0V_or_-2.5V"},
+    {"pin": 5, "signal": "SCLK", "direction": "host_to_afe", "active": "CPOL0_CPHA1"},
+    {"pin": 6, "signal": "DGND", "direction": "ground", "active": "0V_guard_return"},
+    {"pin": 7, "signal": "DIN_MOSI", "direction": "host_to_afe", "active": "MSB_first"},
+    {"pin": 8, "signal": "DOUT_MISO", "direction": "afe_to_host", "active": "Tri-state_when_CS_high"},
+    {"pin": 9, "signal": "CS_N", "direction": "host_to_afe", "active": "low"},
+    {"pin": 10, "signal": "DRDY_N", "direction": "afe_to_host", "active": "falling_edge"},
+    {"pin": 11, "signal": "START", "direction": "host_to_afe", "active": "high"},
+    {"pin": 12, "signal": "RESET_N", "direction": "host_to_afe", "active": "low_pulse_ge_2_tclk"},
+    {"pin": 13, "signal": "PWDN_N", "direction": "host_to_afe", "active": "high_normal_low_powerdown"},
+    {"pin": 14, "signal": "CLK_EXT", "direction": "bidirectional", "active": "2.048MHz_when_CLKSEL_0"},
+    {"pin": 15, "signal": "GPIO1", "direction": "bidirectional", "active": "event_marker_0"},
+    {"pin": 16, "signal": "GPIO2", "direction": "bidirectional", "active": "event_marker_1"},
+    {"pin": 17, "signal": "CS2_N_RSV", "direction": "host_to_afe", "active": "low_expansion_device_2"},
+    {"pin": 18, "signal": "CS3_N_RSV", "direction": "host_to_afe", "active": "low_expansion_device_3"},
+    {"pin": 19, "signal": "CS4_N_RSV", "direction": "host_to_afe", "active": "low_expansion_device_4"},
+    {"pin": 20, "signal": "DGND", "direction": "ground", "active": "0V"}
+  ]
+}

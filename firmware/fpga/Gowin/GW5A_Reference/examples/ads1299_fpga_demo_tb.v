@@ -120,17 +120,17 @@ module ads1299_fpga_demo_tb;
 
         if (rx_pkt[0] !== 8'hA5 || rx_pkt[1] !== 8'h5A || rx_pkt[2] !== 8'h00) begin
             $display("FAIL: bad sync/version %02h %02h %02h", rx_pkt[0], rx_pkt[1], rx_pkt[2]);
-            $finish;
+            $fatal(1, "FPGA demo testbench assertion failed");
         end
         if (rx_pkt[12] !== 8'hC0) begin
             $display("FAIL: bad ADS1299 status byte %02h", rx_pkt[12]);
-            $finish;
+            $fatal(1, "FPGA demo testbench assertion failed");
         end
         // Verify CH2 sign extension of 24-bit -1 -> 0xFFFFFFFF little-endian
         if (rx_pkt[19] !== 8'hFF || rx_pkt[20] !== 8'hFF ||
             rx_pkt[21] !== 8'hFF || rx_pkt[22] !== 8'hFF) begin
             $display("FAIL: CH2 sign-extension mismatch");
-            $finish;
+            $fatal(1, "FPGA demo testbench assertion failed");
         end
 
         exp_crc = 16'hFFFF;
@@ -138,11 +138,11 @@ module ads1299_fpga_demo_tb;
         got_crc = {rx_pkt[48], rx_pkt[47]};
         if (exp_crc !== got_crc) begin
             $display("FAIL: CRC mismatch exp=%04h got=%04h", exp_crc, got_crc);
-            $finish;
+            $fatal(1, "FPGA demo testbench assertion failed");
         end
         if (led_error !== 1'b0) begin
             $display("FAIL: unexpected header error LED asserted");
-            $finish;
+            $fatal(1, "FPGA demo testbench assertion failed");
         end
 
         $display("PASS: GW5A_Reference FPGA demo 49-byte packet & CRC-16 verified");

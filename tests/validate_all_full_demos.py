@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MCU_ROOT = ROOT / "firmware" / "mcu"
 FPGA_ROOT = ROOT / "firmware" / "fpga"
-LINUX_RK = ROOT / "firmware" / "linux_compute" / "Rockchip"
+LINUX_ROOT = ROOT / "firmware" / "linux_compute"
 CORE_DIR = ROOT / "firmware" / "core_driver" / "ads1299"
 PKT_DIR = ROOT / "firmware" / "common" / "data_packet"
 TR_DIR = ROOT / "firmware" / "transport"
@@ -122,7 +122,7 @@ def main() -> int:
         if m.is_dir()
     ]
     fpgas = sorted(p.parent for p in FPGA_ROOT.rglob("project.json"))
-    linux_socs = [d for d in sorted(LINUX_RK.iterdir()) if d.is_dir()]
+    linux_socs = sorted(p.parent for p in LINUX_ROOT.rglob("ads1299_linux_demo.c"))
 
     has_iverilog = shutil.which("iverilog") is not None and shutil.which("vvp") is not None
     errors: list[str] = []
@@ -149,7 +149,7 @@ def main() -> int:
     print(
         f"ALL FULL DEMOS OK: {len(mcus)} MCUs compiled & executed PASS | "
         f"{len(fpgas) if has_iverilog else 0} FPGAs Verilog simulated PASS | "
-        f"{len(linux_socs)} Rockchip Linux CLI demos executed & verified PASS"
+        f"{len(linux_socs)} Linux SBC CLI demos executed & verified PASS"
     )
     return 0
 

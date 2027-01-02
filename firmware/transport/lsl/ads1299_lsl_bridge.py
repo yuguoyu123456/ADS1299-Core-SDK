@@ -64,7 +64,8 @@ def iter_packets(stream) -> Iterator[bytes]:
         while len(buf) >= PACKET_SIZE:
             idx = buf.find(bytes([SYNC0, SYNC1, PACKET_VERSION]))
             if idx < 0:
-                buf.clear()
+                if len(buf) > 2:
+                    del buf[:-2]
                 break
             if idx > 0:
                 del buf[:idx]

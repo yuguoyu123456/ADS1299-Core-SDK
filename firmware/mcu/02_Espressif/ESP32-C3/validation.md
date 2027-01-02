@@ -1,5 +1,9 @@
 # Validation
 
+Current status: **Compiles**
+
+# Validation
+
 ## Current status
 
 **TEMPLATE / PLANNED for target hardware validation.**
@@ -87,3 +91,5 @@ A future BOARD-VERIFIED run should deliberately load the lower-priority
 transport path and confirm that acquisition remains event-driven, queue drops
 are explicitly counted, and no radio/logging work is executed inside the DRDY
 ISR.
+
+- Build entrypoint: `CMakeLists.txt` (ESP-IDF v5.4.4 CI verified in `.github/workflows/esp32c3-native.yml`)

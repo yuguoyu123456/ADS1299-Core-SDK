@@ -250,6 +250,21 @@ ads1299_status_t ads1299_group_apply_configuration(
     ads1299_group_t *group,
     const ads1299_configuration_t *configuration,
     int verify_after_write);
+/** Probe and cache device IDs across an independent-CS ADS1299 group (1..8 chips). */
+ads1299_status_t ads1299_group_probe_ids(ads1299_group_t *group,
+                                         ads1299_device_id_t *ids);
+/** Sweep one continuous-mode DRDY sample across all independent-CS devices in group. */
+ads1299_status_t ads1299_group_read_frames_continuous(ads1299_group_t *group,
+                                                      ads1299_frame_t *frames);
+/** Sweep one RDATA command-mode sample across all independent-CS devices in group. */
+ads1299_status_t ads1299_group_read_frames_rdata(ads1299_group_t *group,
+                                                 ads1299_frame_t *frames);
+/** Flatten active variant-aware channels of a multi-chip sweep into a contiguous array (8..64 CH). */
+ads1299_status_t ads1299_group_flatten_channels(const ads1299_group_t *group,
+                                                const ads1299_frame_t *frames,
+                                                int32_t *out_channels,
+                                                size_t max_channels,
+                                                size_t *out_count);
 size_t ads1299_daisy_frame_bytes(const ads1299_variant_t *variants, size_t count);
 ads1299_status_t ads1299_decode_daisy_frame(
     const uint8_t *raw,
@@ -403,6 +418,31 @@ ads1299_status_t ads1299_configure_temperature_measurement(
 ads1299_status_t ads1299_configure_supply_measurement(
     ads1299_t *dev,
     uint8_t channel_1_to_8);
+
+/**
+ * Compute an 8-bit bitmask (CH1 = bit0) of active channels whose absolute ADC
+ * code meets or exceeds `threshold_code` (pass 0 to use 99.5% of full scale).
+ */
+ads1299_status_t ads1299_frame_rail_mask(const ads1299_frame_t *frame,
+                                         ads1299_variant_t variant,
+                                         int32_t threshold_code,
+                                         uint8_t *rail_mask);
+
+/** Return nominal TI SBAS499C lead-off excitation current magnitude in Amperes (6 nA, 24 nA, 6 uA, 24 uA). */
+ads1299_status_t ads1299_leadoff_current_amps(uint8_t current_code,
+                                              double *current_amps);
+
+/**
+ * Estimate electrode contact impedance (Ohms) from measured fundamental RMS
+ * AC lead-off voltage (`fundamental_uv_rms`), accounting for ADS1299's
+ * square-wave current fundamental RMS = (2*sqrt(2)/pi) * I_LOFF and subtracting
+ * external series protection resistance (`series_protection_ohms`, e.g. 4990 Ohm).
+ */
+ads1299_status_t ads1299_estimate_electrode_impedance_ohms(
+    double fundamental_uv_rms,
+    uint8_t current_code,
+    double series_protection_ohms,
+    double *impedance_ohms);
 #ifdef __cplusplus
 }
 #endif

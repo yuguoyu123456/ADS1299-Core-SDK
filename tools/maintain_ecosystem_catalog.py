@@ -26,6 +26,8 @@ def main() -> None:
         })
     for manifest_path in (FIRMWARE / "fpga").rglob("project.json"):
         item = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if item.get("catalog_scope") == "china_popular" or "rank" not in item:
+            continue
         entries.append({
             "rank": item["rank"], "domain": "fpga", "vendor": item["vendor"],
             "family": item["family"], "path": f"fpga/{item['path']}",

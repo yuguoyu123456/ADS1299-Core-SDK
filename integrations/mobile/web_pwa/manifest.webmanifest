@@ -1,9 +1,19 @@
 {
-  "name": "ADS1299-Core Web Viewer",
+  "id": "./",
+  "name": "ADS1299-Core EEG & BCI Instrument Viewer",
   "short_name": "ADS1299-Core",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#111111",
-  "description": "Cross-platform ADS1299-Core EEG WebSocket viewer"
+  "background_color": "#0b1320",
+  "theme_color": "#0b1320",
+  "description": "Cross-platform ADS1299-Core 8-channel EEG oscilloscope, FFT spectrum, 10-20 lead-off map, and 49-byte .bin packet inspector",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

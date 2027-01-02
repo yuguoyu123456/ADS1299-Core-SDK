@@ -1,0 +1,19 @@
+ref_des,category,value,footprint,dielectric_or_tolerance,qty,purpose_and_engineering_notes
+U1,Analog Front-End,ADS1299IPAG (or -4/-6),TQFP-64_10x10mm_P0.5mm,TI SBAS499C,1,8-channel 24-bit simultaneous-sampling EEG/biopotential ADC
+C_VCAP1A,Internal Bandgap Bypass,22uF,0805_or_1206,X7R >=10V low-ESR,1,MANDATORY on VCAP1 (pin 28) to AVSS; sets internal ~1.2V reference startup
+C_VCAP1B,HF Bandgap Decoupling,0.1uF,0402_or_0603,X7R >=16V,1,Parallel high-frequency bypass adjacent to VCAP1 pin 28
+C_VCAP2,Internal Bias Bypass,1uF,0603,X7R >=16V,1,VCAP2 (pin 30) to AVSS per TI SBAS499C Fig. 70
+C_VCAP3A,Reference Charge-Pump Bypass,1uF,0603,X7R >=16V,1,VCAP3 (pin 26) to AVSS
+C_VCAP3B,Reference HF Bypass,0.1uF,0402_or_0603,X7R >=16V,1,Parallel with C_VCAP3A at pin 26
+C_VCAP4,Reference Buffer Bypass,1uF,0603,X7R >=16V,1,VCAP4 (pin 24) to AVSS
+C_VREF,VREFP-VREFN Reservoir,10uF + 0.1uF,0805+0402,X7R >=16V,1,Between VREFP (pin 24/25 net) and VREFN (AVSS); stabilizes 4.5V internal ref
+R_PROT1..18,Patient Series Protection,4.99kOhm,0603,0.1% Thin-Film <=25ppm/C,18,Series current-limiting on IN1P..IN8N + SRB1 + BIASOUT (0.1% matching preserves CMRR)
+C_DIFF1..8,Differential Anti-Aliasing,4.7nF,0603,C0G/NP0 5% 50V,8,Across INxP-INxN after R_PROT (C0G/NP0 ONLY - never X7R due to piezoelectric microphonics!)
+C_CM1..16,Common-Mode RF Filter,470pF,0402_or_0603,C0G/NP0 5% 50V,16,INxP/INxN to analog star reference (10x smaller than C_DIFF to prevent CM-to-DM mismatch)
+R_BIAS_FB,BIAS Loop Feedback,1MOhm,0603,1% Thin-Film,1,Closed-loop common-mode feedback between BIASINV and BIASOUT
+C_BIAS_FB,BIAS Loop Integrator,1.5nF,0603,C0G/NP0 5% 50V,1,Sets BIAS loop bandwidth (~106 Hz) for stable 50/60 Hz common-mode cancellation
+D_ESD1..18,Low-Leakage Input ESD,TPD4E05U06 / PRTR5V0U2X,SOT-143_or_USON-10,<1nA leakage <1pF,5,Ultra-low-leakage ESD protection (high-leakage TVS diodes corrupt nA lead-off sensing!)
+Y1,Master Clock (Multi-Chip),2.048MHz CMOS XO,3225_4pad,<=25ppm 1.8V-3.3V,1,Optional external clock when CLKSEL=0; fan out via low-skew buffer for 16-64CH boards
+U_LDO_P,Positive Analog LDO,TPS7A4700 / ADP7118 (+2.5V or +5.0V),VQFN_or_SOIC,~4 uVrms ultra-low noise,1,Clean analog rail separated from switching digital DC/DC converters
+U_LDO_N,Negative Analog LDO (Bipolar),TPS7A3301 / ADP7182 (-2.5V),VQFN_or_TSOT,~16 uVrms negative LDO,1,Used in bipolar +-2.5V split-supply configuration so electrode DC midpoint sits at 0V
+J_HOST,Keyed Digital Interface,2x10 Shrouded Header,IDC-20_P2.54mm,Keyed shroud,1,Prevents 180-degree ribbon reversal between MCU/FPGA/SBC and ADS1299 AFE

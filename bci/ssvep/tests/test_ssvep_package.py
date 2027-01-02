@@ -6,10 +6,18 @@ Run directly after installing the package:
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import numpy as np
 
-from ads1299_ssvep import (
+SSVEP_ROOT = Path(__file__).resolve().parents[1]
+if str(SSVEP_ROOT) not in sys.path:
+    sys.path.insert(0, str(SSVEP_ROOT))
+
+from ads1299_ssvep import (  # noqa: E402
     CCAClassifier,
+    EnsembleTRCAClassifier,
     FBCCAClassifier,
     SSVEPStreamClassifier,
     TRCAClassifier,
@@ -160,8 +168,20 @@ def test_trca_held_out_accuracy() -> None:
     accuracy = accuracy_score(test_y, predictions)
     assert accuracy >= 0.875, (test_y, predictions, accuracy)
     for decision in [classifier.predict(test_x[0]), classifier.predict(test_x[-1])]:
-        assert 0.0 <= decision.best_score <= 1.0
+        assert -1.0 <= decision.best_score <= 1.0
         assert decision.margin >= 0.0
+    # Signed correlation must distinguish inverted polarity (anti-phase) from true phase-locked SSVEP
+    s_pos = classifier.score_window(test_x[0])[float(test_y[0])]
+    s_inv = classifier.score_window(-test_x[0])[float(test_y[0])]
+    assert s_pos > 0.5 and s_inv < -0.5, (s_pos, s_inv)
+
+
+def test_ensemble_trca_held_out_accuracy() -> None:
+    train_x, train_y, test_x, test_y = _split_trca_dataset()
+    etrca = EnsembleTRCAClassifier(250.0, ridge=1e-4).fit(train_x, train_y)
+    predictions = [etrca.predict(epoch).label_hz for epoch in test_x]
+    accuracy = accuracy_score(test_y, predictions)
+    assert accuracy >= 0.875, (test_y, predictions, accuracy)
 
 
 def test_online_window_cadence_and_label() -> None:
@@ -226,6 +246,7 @@ def main() -> None:
         test_fbcca_target_recovery,
         test_rejection_logic,
         test_trca_held_out_accuracy,
+        test_ensemble_trca_held_out_accuracy,
         test_online_window_cadence_and_label,
         test_metrics,
     ]

@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **INTEGRATION CANDIDATE-COMPLETE**
+Current status: **Reference**
 
 This means the STM32G071 model folder now has a concrete reference board/config layer, STM32 HAL/portable ADS1299 port sources, progressive beginner example, canonical packet integration and host-test recipe. It does **not** mean target build or hardware validation has been completed.
 

@@ -141,3 +141,55 @@ def infer_uniform_sampling_rate(timestamps: np.ndarray, *, tolerance: float = 0.
     if mad / median > tolerance:
         raise ValueError("timestamps are too irregular for a uniform sample-rate assumption")
     return 1.0 / median
+
+
+def load_packet_bin(
+    path: str | Path,
+    *,
+    fs: float = 250.0,
+    vref_volts: float = 4.5,
+    pga_gain: float = 24.0,
+    channel_names: Sequence[str] | None = None,
+) -> ContinuousRecording:
+    """Load a canonical 49-byte CRC-16 ADS1299 binary capture (.bin) directly into microvolts."""
+    import struct
+
+    if fs <= 0 or vref_volts <= 0 or pga_gain <= 0:
+        raise ValueError("fs, vref_volts, and pga_gain must be positive")
+    raw = Path(path).read_bytes()
+    scale_uv = (vref_volts / (pga_gain * float(1 << 23))) * 1e6
+
+    rows: list[tuple[float, ...]] = []
+    ts_sec: list[float] = []
+    idx = 0
+    n = len(raw)
+    while idx + 49 <= n:
+        if raw[idx] != 0xA5 or raw[idx + 1] != 0x5A or raw[idx + 2] != 0x00:
+            idx += 1
+            continue
+        pkt = raw[idx : idx + 49]
+        crc = 0xFFFF
+        for b in pkt[2:47]:
+            crc ^= b << 8
+            for _ in range(8):
+                crc = ((crc << 1) ^ 0x1021) & 0xFFFF if (crc & 0x8000) else (crc << 1) & 0xFFFF
+        if crc != struct.unpack_from("<H", pkt, 47)[0]:
+            idx += 1
+            continue
+        _, ts_us = struct.unpack_from("<II", pkt, 4)
+        codes = struct.unpack_from("<8i", pkt, 15)
+        rows.append(tuple(c * scale_uv for c in codes))
+        ts_sec.append(ts_us * 1e-6)
+        idx += 49
+
+    if not rows:
+        raise ValueError(f"No valid 49-byte ADS1299 packets found in {path}")
+    names = tuple(default_channel_names(8) if channel_names is None else channel_names)
+    if len(names) != 8:
+        raise ValueError("channel_names must have length 8 for v0 49-byte packets")
+    return ContinuousRecording(
+        data=np.asarray(rows, dtype=float),
+        fs=float(fs),
+        channel_names=names,
+        timestamps=np.asarray(ts_sec, dtype=float),
+    )

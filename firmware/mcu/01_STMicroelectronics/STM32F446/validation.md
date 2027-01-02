@@ -1,5 +1,9 @@
 # Validation
 
+Current status: **Reference**
+
+# Validation
+
 Current round status: **integration candidate-complete**.
 
 This label means the model folder now contains the board/config layer, STM32F446 portable HAL adapter, progressive beginner example and host integration smoke-test recipe. It does **not** imply that the target software has been build-verified or that ADS1299 hardware has been board-verified.

@@ -1,86 +1,49 @@
 # Brain Regions & EEG Electrode Localization
 
-This directory is the neuroanatomy and scalp-localization knowledge layer of ADS1299-Core-SDK.
+This directory is the **neuroanatomy, standardized scalp nomenclature, and ADS1299 channel-to-montage knowledge layer** of `ADS1299-Core-SDK`.
 
-The hardware/firmware layers answer **how to acquire EEG reliably**. This layer answers **where the electrodes are, what cortical regions may lie beneath them, and how those regions relate to EEG/BCI experiments**.
+While `firmware/` and `hardware/` ensure reliable 24-bit analog-to-digital EEG acquisition, `brain_regions/` connects physical ADS1299 channels (`CH1..CH64`) to standardized ACNS-2016 10–20 / 10–10 scalp positions, approximate cortical projections, Brodmann cytoarchitectonic areas (`BA1..BA52`), and publication-clean 2D head topomaps.
 
-## Structure
+## Contents
 
-```text
-brain_regions/
-├── README.md
-├── brodmann_areas/
-│   └── README.md              # BA1–BA52 learning/index layer
-├── eeg_electrode_systems/
-│   └── README.md              # 10–20 / 10–10 / 10–5 systems
-└── electrode_cortex_mapping/
-    └── README.md              # scalp electrode ↔ cortex/BA mapping rules
+| Path | Description |
+|---|---|
+| [`brain_atlas.py`](brain_atlas.py) | Zero-dependency Python library & CLI for BA1–BA52 queries, legacy electrode normalization (`T3/T4/T5/T6` → `T7/T8/P7/P8`), 8/16/32/64-CH montage inspection, and 2D SVG head-topomap generation |
+| [`ads1299_montage_presets.h`](ads1299_montage_presets.h) | Zero-heap C11 header mapping 8-, 16-, 32-, and 64-channel ADS1299 systems to standard ACNS-2016 electrode labels |
+| [`brodmann_areas/brodmann_areas.json`](brodmann_areas/brodmann_areas.json) | Complete BA1–BA52 cytoarchitectonic catalog with anatomical lobe/gyrus, functional networks, scalp EEG observability tier, and historical caveats |
+| [`eeg_electrode_systems/electrodes_10_10.json`](eeg_electrode_systems/electrodes_10_10.json) | 68 standardized 10–20 / 10–10 positions, legacy alias table, and 2D azimuthal equidistant unit-head coordinates |
+| [`eeg_electrode_systems/ads1299_montages.json`](eeg_electrode_systems/ads1299_montages.json) | Canonical 8CH (`general_8ch`, `ssvep_8ch`, `motor_imagery_8ch`, `p300_8ch`, `ear_eeg_8ch`), 16CH (`research_16ch`), 32CH (`dense_32ch`), and 64CH (`full_64ch`) ADS1299 presets |
+| [`electrode_cortex_mapping/electrode_cortex_mapping.json`](electrode_cortex_mapping/electrode_cortex_mapping.json) | Literature-backed population-template scalp-to-cortex projections with standard deviation (mm), artifact warnings, and explicit evidence levels |
+
+## Quick Usage
+
+```bash
+# List all 8 / 16 / 32 / 64-channel ADS1299 montage presets
+python3 brain_regions/brain_atlas.py --list-montages
+
+# Inspect the 8-channel SSVEP montage (ADS1299 pin -> 10-10 label -> approximate cortex)
+python3 brain_regions/brain_atlas.py --montage ssvep_8ch
+
+# Normalize legacy T3 or inspect C3 cortical projection & artifact profile
+python3 brain_regions/brain_atlas.py --electrode T3
+python3 brain_regions/brain_atlas.py --electrode C3
+
+# Query Brodmann Area 17 (V1) or export a 64-channel 2D SVG head topomap
+python3 brain_regions/brain_atlas.py --ba 17
+python3 brain_regions/brain_atlas.py --montage full_64ch --svg /tmp/montage_64ch.svg
 ```
 
-## Why this belongs in an ADS1299 project
+## Scientific Rule: Volume Conduction & Localization Limits
 
-ADS1299 is an acquisition front end. In EEG and BCI, the final scientific question is usually not only whether eight channels were sampled correctly, but **what neural system the montage is intended to observe**.
+> **A scalp electrode is never a one-to-one label for an isolated Brodmann area.**
 
-A complete workflow therefore connects:
+Head geometry, skull/CSF conductivity, sulcal vs. gyral dipole orientation, reference choice (`SRB1`, linked mastoids, CAR), and placement error cause every scalp channel to observe a spatially mixed electric field. Individual structural MRI, digitized electrode coordinates, and biophysical source modeling are required whenever anatomical generator claims are made.
 
-```text
-ADS1299 channel
-    ↓
-physical electrode
-    ↓
-10–20 / 10–10 / 10–5 scalp position
-    ↓
-approximate underlying cortical anatomy
-    ↓
-Brodmann / anatomical / functional-network interpretation
-    ↓
-EEG feature / ERP / BCI paradigm
-```
+## Primary References
 
-This directory is intended to become the bridge between acquisition engineering and neuroscience interpretation.
-
-## Three knowledge layers
-
-### 1. Brodmann areas
-
-[`brodmann_areas/`](brodmann_areas/) organizes the classical Brodmann cortical parcellation and will progressively cover BA1–BA52 with anatomy, major functional associations, common experimental tasks, EEG accessibility, and important interpretation limits.
-
-### 2. EEG electrode placement systems
-
-[`eeg_electrode_systems/`](eeg_electrode_systems/) covers standardized scalp nomenclature and placement systems, beginning with:
-
-- International 10–20 system;
-- 10–10 system;
-- 10–5 high-density extension.
-
-### 3. Electrode-to-cortex mapping
-
-[`electrode_cortex_mapping/`](electrode_cortex_mapping/) connects scalp positions such as F3, C3, Cz, Pz, O1/O2, etc. to likely underlying cortical regions while explicitly preserving the key scientific limitation:
-
-> **A scalp electrode is not a one-to-one label for one Brodmann area.**
-
-Head shape, electrode placement error, cortical folding, conductivity, reference choice and volume conduction all affect the measured signal. Individual MRI/source localization is required when precise cortical localization matters.
-
-## Source policy
-
-This knowledge layer should be evidence-first. Prefer:
-
-1. recognized EEG electrode-position standards/guidelines;
-2. canonical electrode-system papers;
-3. primary neuroanatomy/cytoarchitecture sources and modern atlases;
-4. peer-reviewed MRI/electrode localization studies;
-5. major neuroscience/EEG textbooks and authoritative reviews.
-
-Do not present a convenient electrode→Brodmann lookup as exact anatomy when the literature only supports an approximate scalp-to-cortex relationship.
-
-## Initial references
-
-- Jasper HH. *The ten-twenty electrode system of the International Federation.* Electroencephalography and Clinical Neurophysiology. 1958;10:371–375.
-- American Electroencephalographic Society. *Guidelines for standard electrode position nomenclature.* Journal of Clinical Neurophysiology. 1991;8(2):200–202. PMID: 2050819.
-- Acharya JN, et al. *American Clinical Neurophysiology Society Guideline 2: Guidelines for Standard Electrode Position Nomenclature.* Journal of Clinical Neurophysiology. 2016. DOI: 10.1097/WNP.0000000000000316.
-- Oostenveld R, Praamstra P. *The five percent electrode system for high-resolution EEG and ERP measurements.* Clinical Neurophysiology. 2001;112(4):713–719. DOI: 10.1016/S1388-2457(00)00527-7.
-- Homan RW, Herman J, Purdy P. *Cerebral location of international 10-20 system electrode placement.* Electroencephalography and Clinical Neurophysiology. 1987. PMID: 2435517.
-
-## Long-term direction
-
-Future maintenance can deepen this area one leaf at a time: one Brodmann area, one electrode family, one montage, one electrode-cortex mapping question, or one BCI paradigm-specific placement guide. The goal is a scientifically careful learning layer rather than an oversized unverified table.
+- Jasper HH. *The ten-twenty electrode system of the International Federation.* Electroencephalogr Clin Neurophysiol. 1958;10:371–375.
+- Acharya JN, et al. *American Clinical Neurophysiology Society Guideline 2: Guidelines for Standard Electrode Position Nomenclature.* J Clin Neurophysiol. 2016;33(4):308–313.
+- Oostenveld R, Praamstra P. *The five percent electrode system for high-resolution EEG and ERP measurements.* Clin Neurophysiol. 2001;112(4):713–719.
+- Homan RW, Herman J, Purdy P. *Cerebral location of international 10-20 system electrode placement.* Electroencephalogr Clin Neurophysiol. 1987;66(4):376–382.
+- Herwig U, Satrapi P, Schönfeldt-Lecuona C. *Using the international 10-20 EEG system for positioning of transcranial magnetic stimulation.* Brain Topogr. 2003;16(2):95–99.
+- Koessler L, et al. *Automated cortical projection of EEG sensors: anatomical correlation via the international 10-10 system.* NeuroImage. 2009;46(1):64–72.

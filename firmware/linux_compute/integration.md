@@ -1,20 +1,9 @@
-# Linux 接入规划
+# Linux SBC Integration Architecture & Real-Time Boundary
 
-Current status: **Planned**
+Current status: **Reference** (host simulation & userspace GCC build verified; physical 40-pin bench testing tracked per board)
 
-1. 先选择实际开发板型号与硬件版本，记录官方原理图、系统镜像版本、
-   内核、设备树和编译器版本；不同品牌的同 SoC 板不能共用排针号。
-2. 核对 ADS1299 DVDD 与排针电平，确定 SPI SCK/MOSI/MISO、CS、DRDY、
-   RESET、PWDN、START 的真实连接，排查复用/启动/调试冲突。
-3. 规划 Linux SPI 与 GPIO character-device 适配，处理权限、设备发现、
-   错误返回、资源释放和设备树配置。未核对设备前不硬编码 spidev 编号。
-4. 统一 Core 负责寄存器、命令和帧解析；Linux 层只负责硬件 I/O。
-   设计前确认 CS 能覆盖 Core 所需的完整命令事务，不可假设单次 ioctl
-   的片选行为适用于全部操作。
-5. 采集质量需要实际测量 DRDY 响应延迟、丢帧、SPI 波形和长时间运行。
-   普通 Linux 用户态调度不作为无丢帧或硬实时保证。
-6. 对严格连续采集，另外评估 MCU/FPGA 采集后经 USB/Ethernet 送入算力板；
-   这与算力板直接 SPI 采集是两个独立验证路径，不能互相替代测试证据。
-
-当前没有 Linux Port、可运行示例或实板测试；不得标记 Compiles/Bench-tested。
-后续每个具体板卡的代码、文档、测试与忽略的依赖缓存放在相应 SoC 子目录内。
+1. **Board-specific pin resolution:** Pin offsets on `/dev/gpiochipN` and `/dev/spidevX.Y` depend on the exact carrier board schematic and active Device Tree overlay. Every target defaults unmapped GPIO lines in `board_config.h` to `UINT_MAX` so unconfigured builds fail closed instead of driving arbitrary pins.
+2. **Voltage-level matching:** Verify that ADS1299 `DVDD` matches the SBC header I/O voltage (`3.3 V` on Raspberry Pi 4/5 and most Rockchip headers; check `1.8 V` vs `3.3 V` level-shifter jumper on Jetson Orin carrier boards).
+3. **Linux GPIO v2/v1 & SPI Mode 1:** Each `ads1299_linux_port.c` requests output/input lines using modern Linux GPIO v2 (`GPIO_V2_GET_LINE_IOCTL`) with automatic fallback to GPIO v1 (`GPIO_GET_LINEHANDLE_IOCTL`), and configures `spidev` for **SPI Mode 1 (`CPOL=0, CPHA=1`)** with software-owned `CS` so multi-byte `RREG`/`WREG`/`RDATA` transactions remain uninterrupted.
+4. **Strict driver layering:** All ADS1299 register definitions, status checks, and 24-bit decoding reside in [`firmware/core_driver/ads1299/`](../core_driver/ads1299/); the Linux layer owns only `spidev`, `gpiochip`, and POSIX `nanosleep`.
+5. **Latency & hard-real-time guidance:** Standard non-PREEMPT_RT Linux userspace scheduling can experience multi-millisecond jitter under heavy CPU/GPU load. For `>= 1000 SPS` or zero-drop clinical-grade synchronization alongside GPU inference (e.g., on Jetson Orin or RK3588), either dedicate an isolated `PREEMPT_RT` core or acquire `DRDY` frames on an MCU/FPGA and stream canonical 49-byte CRC-16 packets over USB/UART/Ethernet into [`integrations/open_edge_systems/linux_gateway/`](../../integrations/open_edge_systems/linux_gateway/) or [`firmware/transport/lsl/`](../transport/lsl/).

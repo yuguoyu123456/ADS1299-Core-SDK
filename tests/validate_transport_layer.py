@@ -30,7 +30,7 @@ for relative in REQUIRED:
 
 source = "\n".join(
     path.read_text(encoding="utf-8")
-    for path in TRANSPORT.glob("*.[ch]")
+    for path in sorted(TRANSPORT.rglob("*.[ch]"))
 )
 match = FORBIDDEN.search(source)
 assert not match, f"ADS1299 register policy leaked into transport: {match.group(0)}"

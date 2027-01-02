@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Standardized ADS1299 8/16/32/64-Channel EEG & BCI Hardware Montages",
+  "notes": "Each montage maps physical 1-indexed ADS1299 device/channel slots (CH1..CH64) to ACNS-2016 standardized scalp or ear-EEG positions, recommended SRB1/SRB2 reference pin wiring, and BIAS (driven ground) placement.",
+  "montages": {
+    "general_8ch": {
+      "name": "General 8-Channel 10-20 Survey Montage",
+      "ads1299_devices": 1,
+      "channel_count": 8,
+      "paradigms": ["Resting eyes-open/closed alpha", "General bring-up", "Sleep/workload teaching"],
+      "reference": "SRB1 -> linked/single earlobe or mastoid (A1/A2 or TP9/TP10)",
+      "bias": "Fpz or AFz",
+      "channels": ["Fp1", "Fp2", "C3", "C4", "P7", "P8", "O1", "O2"]
+    },
+    "ssvep_8ch": {
+      "name": "Occipital / Parieto-Occipital 8-Channel SSVEP BCI Montage",
+      "ads1299_devices": 1,
+      "channel_count": 8,
+      "paradigms": ["SSVEP (CCA, FBCCA, TRCA, eTRCA)", "Visual Evoked Potentials (VEP)", "Posterior alpha peak"],
+      "reference": "SRB1 -> Cz or Fz",
+      "bias": "AFz or Fpz",
+      "channels": ["PO7", "PO3", "POz", "PO4", "PO8", "O1", "Oz", "O2"]
+    },
+    "motor_imagery_8ch": {
+      "name": "Sensorimotor 8-Channel Motor Imagery BCI Montage",
+      "ads1299_devices": 1,
+      "channel_count": 8,
+      "paradigms": ["Left/Right/Foot Motor Imagery (CSP, FBCSP, ERD/ERS, Riemannian MDM)"],
+      "reference": "SRB1 -> A1/A2 or Fpz (often followed by CAR/Laplacian in software)",
+      "bias": "AFz",
+      "channels": ["FC3", "FCz", "FC4", "C3", "Cz", "C4", "CP3", "CP4"]
+    },
+    "p300_8ch": {
+      "name": "Midline & Parietal 8-Channel P300 / ERP Speller Montage",
+      "ads1299_devices": 1,
+      "channel_count": 8,
+      "paradigms": ["Visual/Auditory Oddball P300 (xDAWN + Shrinkage LDA)", "N200/P3b speller"],
+      "reference": "SRB1 -> linked mastoids (TP9/TP10) or A1/A2",
+      "bias": "AFz",
+      "channels": ["Fz", "Cz", "P3", "Pz", "P4", "PO7", "PO8", "Oz"]
+    },
+    "ear_eeg_8ch": {
+      "name": "Bilateral Around-Ear / In-Ear 8-Channel Wearable Montage",
+      "ads1299_devices": 1,
+      "channel_count": 8,
+      "paradigms": ["40-Hz ASSR", "Auditory attention", "Wearable drowsiness/alpha", "Smart-audio ear-EEG"],
+      "reference": "SRB1 -> contralateral or ipsilateral tragus / mastoid reference",
+      "bias": "Lower mastoid / neck collar",
+      "channels": ["FT7", "T7", "TP7", "TP9", "FT8", "T8", "TP8", "TP10"]
+    },
+    "research_16ch": {
+      "name": "Dual-ADS1299 16-Channel 10-20 Research Montage",
+      "ads1299_devices": 2,
+      "channel_count": 16,
+      "paradigms": ["16-channel clinical-style 10-20 survey", "Hybrid Motor Imagery + SSVEP + P300 BCI"],
+      "reference": "Shared SRB1 -> A1/A2 or FCz; shared CLK (2.048 MHz) & tied START",
+      "bias": "AFz",
+      "channels": [
+        "Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "C3",
+        "Cz", "C4", "P7", "P3", "Pz", "P4", "O1", "O2"
+      ]
+    },
+    "dense_32ch": {
+      "name": "Quad-ADS1299 32-Channel 10-10 Cap Montage",
+      "ads1299_devices": 4,
+      "channel_count": 32,
+      "paradigms": ["Whole-head ERP", "Multi-class Motor Imagery", "Connectivity & microstates", "Sleep polysomnography"],
+      "reference": "Shared SRB1 -> FCz or linked mastoids; 4 independent CS lines",
+      "bias": "AFz",
+      "channels": [
+        "Fp1", "Fp2", "AF3", "AF4", "F7", "F3", "Fz", "F4",
+        "F8", "FC5", "FC1", "FC2", "FC6", "T7", "C3", "Cz",
+        "C4", "T8", "CP5", "CP1", "CP2", "CP6", "P7", "P3",
+        "Pz", "P4", "P8", "PO3", "POz", "PO4", "O1", "O2"
+      ]
+    },
+    "full_64ch": {
+      "name": "Octa-ADS1299 64-Channel High-Density 10-10 Research Montage",
+      "ads1299_devices": 8,
+      "channel_count": 64,
+      "paradigms": ["High-density ERP/BCI", "Cortical source imaging", "64-channel full-cap neuroscience"],
+      "reference": "Shared SRB1 -> FCz or CMS-style reference; 8 independent CS lines + 2.048 MHz clock fan-out",
+      "bias": "AFz or Fpz",
+      "channels": [
+        "Fp1", "Fpz", "Fp2", "AF7", "AF3", "AFz", "AF4", "AF8",
+        "F7", "F5", "F3", "F1", "Fz", "F2", "F4", "F6",
+        "F8", "FT9", "FT7", "FC5", "FC3", "FC1", "FCz", "FC2",
+        "FC4", "FC6", "FT8", "FT10", "T7", "C5", "C3", "C1",
+        "Cz", "C2", "C4", "C6", "T8", "TP9", "TP7", "CP5",
+        "CP3", "CP1", "CPz", "CP2", "CP4", "CP6", "TP8", "TP10",
+        "P7", "P5", "P3", "P1", "Pz", "P2", "P4", "P6",
+        "P8", "PO7", "PO3", "POz", "PO4", "PO8", "O1", "O2"
+      ]
+    }
+  }
+}

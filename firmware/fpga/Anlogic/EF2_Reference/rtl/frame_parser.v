@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 // Variant-aware ADS1299-x frame parser. Register policy stays in the Core.
+// Suppresses frame_valid whenever byte 0 violates the mandatory 4'hC status nibble.
 module frame_parser #(
     parameter integer CHANNEL_COUNT = 8
 ) (
@@ -15,32 +16,36 @@ module frame_parser #(
 );
     reg [5:0] byte_index;
     reg       active;
+    reg       header_bad;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             status <= 24'h0; channels <= 192'h0; frame_valid <= 1'b0;
-            frame_error <= 1'b0; byte_index <= 0; active <= 1'b0;
+            frame_error <= 1'b0; byte_index <= 6'd0; active <= 1'b0; header_bad <= 1'b0;
         end else begin
             frame_valid <= 1'b0; frame_error <= 1'b0;
             if (frame_start) begin
                 if (active) frame_error <= 1'b1;
-                active <= 1'b1; byte_index <= 0;
+                active <= 1'b1; byte_index <= 6'd0; header_bad <= 1'b0;
                 status <= 24'h0; channels <= 192'h0;
             end
             if (byte_valid) begin
                 if (!active) begin
                     frame_error <= 1'b1;
                 end else begin
-                    if (byte_index == 0 && byte_data[7:4] != 4'hC)
+                    if (byte_index == 6'd0 && byte_data[7:4] != 4'hC) begin
                         frame_error <= 1'b1;
-                    if (byte_index < 3)
+                        header_bad  <= 1'b1;
+                    end
+                    if (byte_index < 6'd3)
                         status <= {status[15:0], byte_data};
                     else
-                        channels[191 - ((byte_index - 3) * 8) -: 8] <= byte_data;
+                        channels[191 - ((byte_index - 6'd3) * 8) -: 8] <= byte_data;
                     if (byte_index == (2 + CHANNEL_COUNT * 3)) begin
-                        frame_valid <= 1'b1; active <= 1'b0; byte_index <= 0;
+                        frame_valid <= (byte_index == 6'd0) ? (byte_data[7:4] == 4'hC) : ~header_bad;
+                        active <= 1'b0; byte_index <= 6'd0;
                     end else begin
-                        byte_index <= byte_index + 1'b1;
+                        byte_index <= byte_index + 6'd1;
                     end
                 end
             end

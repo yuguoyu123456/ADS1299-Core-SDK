@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **TEMPLATE / integration candidate-complete**
+Current status: **Reference**
 
 The early catalog scaffold has now been extended with a concrete STM32F429 reference-board path, repository-owned board/config file, STM32F4 HAL/portable-port binding, progressive beginner example, and host integration smoke-test sources/build recipe. This status means the model folder is technically populated enough for the next validation stage; it does **not** imply successful target build or hardware execution.
 

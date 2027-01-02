@@ -9,7 +9,7 @@
   "architecture": "Arm Cortex-M4 STM32F446 family",
   "sdk": "STM32CubeMX + STM32CubeIDE + STM32CubeF4 HAL",
   "tier": "C",
-  "status": "integration-candidate-complete",
+  "status": "Reference",
   "core": "../../../core_driver/ads1299",
   "port": "ads1299_port",
   "example": "examples/stm32f446_beginner_demo.c",

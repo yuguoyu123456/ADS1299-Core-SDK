@@ -1,0 +1,8 @@
+{
+  "name": "ads1299_dsp",
+  "version": "1.0.0",
+  "description": "Zero-malloc C11 streaming biquad filters, ISR-safe SPSC ring buffer, fDR/4 AC impedance demodulator, and on-MCU BCI classifiers for ADS1299",
+  "build": {
+    "srcFilter": ["+<*.c>", "-<*_selftest.c>"]
+  }
+}

@@ -8,10 +8,11 @@ from .online import OnlineSSVEPDecision, SSVEPStreamClassifier
 from .references import harmonic_references
 from .spectral import frequency_snr_db, harmonic_power_score, spectral_scores
 from .synthetic import simulate_ssvep_dataset, simulate_ssvep_window
-from .trca import TRCAClassifier, trca_spatial_filter
+from .trca import EnsembleTRCAClassifier, TRCAClassifier, trca_spatial_filter
 
 __all__ = [
     "CCAClassifier",
+    "EnsembleTRCAClassifier",
     "FBCCAClassifier",
     "TRCAClassifier",
     "SSVEPDecision",

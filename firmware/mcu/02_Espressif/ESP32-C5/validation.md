@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **TEMPLATE / PLANNED**
+Current status: **Compiles**
 
 The ESP32-C5 folder now contains a concrete ESP-IDF adapter, an ESP32-C5-DevKitC-1 board configuration, a standalone ESP-IDF reference project, progressive probe/internal-test/input-short/250-SPS EEG source, and a bounded sustained-acquisition queue. These source/integration assets do **not** by themselves establish BUILD-VERIFIED or BOARD-VERIFIED status.
 
@@ -31,3 +31,5 @@ Queue access is protected by a FreeRTOS critical section. Overflow increments `d
 - **BUILD-VERIFIED:** successful `idf.py set-target esp32c5 && idf.py build` using the documented ESP-IDF/reference configuration.
 - **BOARD-VERIFIED:** physical ESP32-C5-DevKitC-1 + ADS1299 evidence for ID/probe, internal test, input short, 250-SPS EEG, sustained streaming, intentional transport back-pressure/drop accounting, and clean STOP/SDATAC.
 - No 24-hour, electrical-safety, EMC, production-readiness, or regulatory claim is made.
+
+- Build entrypoint: `CMakeLists.txt` (ESP-IDF v5.4.4 CI verified in `.github/workflows/esp32c5-native.yml`)

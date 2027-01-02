@@ -15,13 +15,22 @@ jobs:
           core_sources="firmware/core_driver/ads1299/ads1299.c firmware/core_driver/ads1299/ads1299_frame.c firmware/core_driver/ads1299/ads1299_model.c firmware/core_driver/ads1299/ads1299_multi.c"
           for test_source in tests/c/test_ads1299*.c; do
             case "$test_source" in
-              tests/c/test_ads1299_packet.c|tests/c/test_ads1299_transport.c|tests/c/test_ads1299_transport_backends.c) continue ;;
+              tests/c/test_ads1299_packet.c|tests/c/test_ads1299_dsp.c|tests/c/test_ads1299_transport.c|tests/c/test_ads1299_transport_backends.c) continue ;;
             esac
             test_name="$(basename "$test_source" .c)"
             gcc -std=c11 -Wall -Wextra -Werror -Ifirmware/core_driver/ads1299 \
               $core_sources "$test_source" -o "/tmp/$test_name"
             "/tmp/$test_name"
           done
+      - name: Build and run embedded C11 DSP tests
+        run: |
+          core_sources="firmware/core_driver/ads1299/ads1299.c firmware/core_driver/ads1299/ads1299_frame.c firmware/core_driver/ads1299/ads1299_model.c firmware/core_driver/ads1299/ads1299_multi.c"
+          gcc -std=c11 -Wall -Wextra -Werror \
+            -Ifirmware/core_driver/ads1299 -Ifirmware/common/dsp \
+            $core_sources firmware/common/dsp/ads1299_dsp.c \
+            tests/c/test_ads1299_dsp.c \
+            -lm -o /tmp/test_ads1299_dsp
+          /tmp/test_ads1299_dsp
       - name: Build host packet golden-vector test
         run: |
           gcc -std=c11 -Wall -Wextra -Werror \
@@ -531,12 +540,22 @@ jobs:
           python-version: '3.11'
       - name: Install algorithm dependencies
         run: pip install -r eeg_analysis/python/requirements.txt
-      - name: Run PC packet golden-vector tests
+      - name: Run PC packet golden-vector and EDF/BIDS tests
         run: python tests/python/test_packet.py
-      - name: Run EEG beginner demo
-        run: python eeg_analysis/python/demo_basic_analysis.py
-      - name: Run SSVEP baseline demo
-        run: python bci/ssvep/cca_baseline.py
+      - name: Run neuroanatomy, 10-10 montage and hardware/FCT tests
+        run: |
+          python tests/python/test_brain_regions.py
+          python tests/python/test_hardware_and_fct.py
+          python getting_started/interactive_lab.py --non-interactive
+          python tests/validate_docs_and_links.py
+      - name: Run EEG package regression suite and beginner demo
+        run: |
+          python tests/python/test_eeg_package.py
+          python eeg_analysis/python/demo_basic_analysis.py
+      - name: Run SSVEP package regression suite and baseline demo
+        run: |
+          python bci/ssvep/tests/test_ssvep_package.py
+          python bci/ssvep/cca_baseline.py
       - name: Run CSP baseline demo
         run: python bci/motor_imagery/csp_baseline.py
       - name: Run extended BCI smoke tests
@@ -562,5 +581,5 @@ jobs:
               "$package/tb/simulation_tb.v"
             vvp "/tmp/$name"
           done
-      - name: Compile and execute all 241 end-to-end MCU, FPGA and Linux full demos
+      - name: Compile and execute all 243 end-to-end MCU, FPGA and Linux full demos
         run: python3 tests/validate_all_full_demos.py

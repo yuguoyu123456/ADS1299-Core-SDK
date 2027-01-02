@@ -2,11 +2,12 @@
 
 /* ===== ads1299.c ===== */
 #include "ads1299.h"
-#include "ads1299.h"
 
 #include <string.h>
 
 #define ADS1299_TDECODE_DELAY_US 4u
+/* TI SBAS499C Table 6.6: t_SCCS >= 4 * t_CLK (~1.96 us at 2.048 MHz) before CS rising edge. */
+#define ADS1299_TSCCS_DELAY_US   2u
 
 static ads1299_status_t check_dev(const ads1299_t *dev) {
     if (!dev || !dev->port.spi_transfer || !dev->port.cs_write ||
@@ -14,6 +15,11 @@ static ads1299_status_t check_dev(const ads1299_t *dev) {
         return ADS1299_EINVAL;
     }
     return ADS1299_OK;
+}
+
+static void cs_release(ads1299_t *dev) {
+    dev->port.delay_us(dev->port.user, ADS1299_TSCCS_DELAY_US);
+    dev->port.cs_write(dev->port.user, 1);
 }
 
 static int valid_register_range(uint8_t address, size_t count) {
@@ -29,7 +35,7 @@ static ads1299_status_t xfer(ads1299_t *dev,
 
     dev->port.cs_write(dev->port.user, 0);
     const int rc = dev->port.spi_transfer(dev->port.user, tx, rx, len);
-    dev->port.cs_write(dev->port.user, 1);
+    cs_release(dev);
     return rc == 0 ? ADS1299_OK : ADS1299_EIO;
 }
 
@@ -145,11 +151,11 @@ ads1299_status_t ads1299_read_registers(ads1299_t *dev,
     dev->port.cs_write(dev->port.user, 0);
     if (transfer_register_command_byte(dev, hdr[0]) != 0 ||
         transfer_register_command_byte(dev, hdr[1]) != 0) {
-        dev->port.cs_write(dev->port.user, 1);
+        cs_release(dev);
         return ADS1299_EIO;
     }
     const int rc = dev->port.spi_transfer(dev->port.user, zeros, values, count);
-    dev->port.cs_write(dev->port.user, 1);
+    cs_release(dev);
     return rc == 0 ? ADS1299_OK : ADS1299_EIO;
 }
 
@@ -182,10 +188,10 @@ ads1299_status_t ads1299_write_registers(ads1299_t *dev,
     if (transfer_register_command_byte(dev, hdr[0]) != 0 ||
         transfer_register_command_byte(dev, hdr[1]) != 0 ||
         dev->port.spi_transfer(dev->port.user, values, NULL, count) != 0) {
-        dev->port.cs_write(dev->port.user, 1);
+        cs_release(dev);
         return ADS1299_EIO;
     }
-    dev->port.cs_write(dev->port.user, 1);
+    cs_release(dev);
     return ADS1299_OK;
 }
 
@@ -231,18 +237,17 @@ ads1299_status_t ads1299_read_frame_rdata(ads1299_t *dev,
 
     const ads1299_variant_t variant = ads1299_effective_variant(dev);
     const size_t frame_bytes = ads1299_frame_bytes_for_variant(variant);
-    const uint8_t cmd = ADS1299_CMD_RDATA;
     uint8_t raw[ADS1299_FRAME_BYTES] = {0};
     uint8_t zeros[ADS1299_FRAME_BYTES] = {0};
 
     dev->port.cs_write(dev->port.user, 0);
-    if (dev->port.spi_transfer(dev->port.user, &cmd, NULL, 1u) != 0 ||
+    if (transfer_register_command_byte(dev, ADS1299_CMD_RDATA) != 0 ||
         dev->port.spi_transfer(dev->port.user, zeros, raw,
                                frame_bytes) != 0) {
-        dev->port.cs_write(dev->port.user, 1);
+        cs_release(dev);
         return ADS1299_EIO;
     }
-    dev->port.cs_write(dev->port.user, 1);
+    cs_release(dev);
     return ads1299_decode_frame_variant(raw, frame_bytes, variant, frame, NULL);
 }
 
@@ -255,8 +260,6 @@ double ads1299_code_to_volts(int32_t code,
 }
 
 /* ===== bringup ===== */
-#include "ads1299.h"
-#include "ads1299.h"
 
 static uint8_t active_channel_count(const ads1299_t *dev) {
     if (dev && (dev->channel_count == 4u || dev->channel_count == 6u ||
@@ -283,7 +286,7 @@ ads1299_status_t ads1299_set_daisy_chain_mode(ads1299_t *dev, int enable) {
     const ads1299_variant_t variant = ads1299_effective_variant(dev);
     /* TI DAISY_EN is inverted: 0=daisy-chain, 1=multiple readback. */
     return ads1299_safe_write_field(dev, ADS1299_FIELD_CONFIG1_DAISY_EN, 0u,
-                                    enable ? 0u : 1u, variant, NULL);
+                                    (uint8_t)(enable ? 0u : 1u), variant, NULL);
 }
 
 ads1299_status_t ads1299_build_test_config2(
@@ -363,8 +366,6 @@ ads1299_status_t ads1299_configure_input_short_test(ads1299_t *dev,
 }
 
 /* ===== control ===== */
-#include "ads1299.h"
-#include "ads1299.h"
 
 static uint8_t device_channel_mask(const ads1299_t *dev) {
     return ads1299_variant_channel_mask(ads1299_effective_variant(dev));
@@ -701,7 +702,6 @@ double ads1299_code_to_microvolts(int32_t code,
 }
 
 /* ===== conversion ===== */
-#include "ads1299.h"
 
 /*
  * SBAS499C Rev. C has two closely related numerical conventions in its data
@@ -732,7 +732,6 @@ double ads1299_code_to_volts_positive_fs(int32_t code,
 }
 
 /* ===== diagnostics ===== */
-#include "ads1299.h"
 
 ads1299_status_t ads1299_temperature_c_from_microvolts(double sensor_uv,
                                                         double *temperature_c) {
@@ -778,8 +777,62 @@ ads1299_status_t ads1299_configure_supply_measurement(
                                ADS1299_MUX_MVDD, 0, 0);
 }
 
+ads1299_status_t ads1299_frame_rail_mask(const ads1299_frame_t *frame,
+                                         ads1299_variant_t variant,
+                                         int32_t threshold_code,
+                                         uint8_t *rail_mask) {
+    if (!frame || !rail_mask) return ADS1299_EINVAL;
+    const uint8_t ch_mask = ads1299_variant_channel_mask(variant);
+    if (ch_mask == 0u || threshold_code < 0 ||
+        threshold_code > ADS1299_ADC_POSITIVE_FULL_SCALE_CODE) {
+        return ADS1299_EINVAL;
+    }
+    const int32_t limit = (threshold_code == 0) ? 8346664 : threshold_code; /* 99.5% FS default */
+    uint8_t mask = 0u;
+    for (uint8_t ch = 0u; ch < ADS1299_CHANNEL_COUNT; ++ch) {
+        const uint8_t bit = (uint8_t)(1u << ch);
+        if ((ch_mask & bit) == 0u) continue;
+        const int32_t c = frame->channel[ch];
+        if (c >= limit || c <= -limit) {
+            mask = (uint8_t)(mask | bit);
+        }
+    }
+    *rail_mask = mask;
+    return ADS1299_OK;
+}
+
+ads1299_status_t ads1299_leadoff_current_amps(uint8_t current_code,
+                                              double *current_amps) {
+    if (!current_amps) return ADS1299_EINVAL;
+    switch (current_code) {
+        case ADS1299_LOFF_CURRENT_6NA:  *current_amps = 6.0e-9;  return ADS1299_OK;
+        case ADS1299_LOFF_CURRENT_24NA: *current_amps = 24.0e-9; return ADS1299_OK;
+        case ADS1299_LOFF_CURRENT_6UA:  *current_amps = 6.0e-6;  return ADS1299_OK;
+        case ADS1299_LOFF_CURRENT_24UA: *current_amps = 24.0e-6; return ADS1299_OK;
+        default: return ADS1299_EINVAL;
+    }
+}
+
+ads1299_status_t ads1299_estimate_electrode_impedance_ohms(
+    double fundamental_uv_rms,
+    uint8_t current_code,
+    double series_protection_ohms,
+    double *impedance_ohms) {
+    double i_loff = 0.0;
+    if (!impedance_ohms || fundamental_uv_rms < 0.0 ||
+        series_protection_ohms < 0.0 ||
+        ads1299_leadoff_current_amps(current_code, &i_loff) != ADS1299_OK) {
+        return ADS1299_EINVAL;
+    }
+    /* Square-wave +-I_LOFF fundamental RMS = (4 / pi) * I_LOFF / sqrt(2) = 0.900316316157 * I_LOFF. */
+    const double i_fund_rms = 0.9003163161571061 * i_loff;
+    const double z_total = (fundamental_uv_rms * 1.0e-6) / i_fund_rms;
+    const double z_contact = z_total - series_protection_ohms;
+    *impedance_ohms = (z_contact > 0.0) ? z_contact : 0.0;
+    return ADS1299_OK;
+}
+
 /* ===== runtime ===== */
-#include "ads1299.h"
 
 #define ADS1299_STANDBY_WAKEUP_US 32u
 #define ADS1299_POWERUP_SETTLE_US 150000u

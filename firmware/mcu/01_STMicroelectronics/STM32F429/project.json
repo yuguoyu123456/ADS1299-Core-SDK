@@ -9,7 +9,7 @@
   "architecture": "Arm Cortex-M4 with FPU, up to 180 MHz",
   "sdk": "STM32CubeMX / STM32CubeIDE + STM32CubeF4",
   "tier": "C",
-  "status": "Planned",
+  "status": "Reference",
   "core": "../../../core_driver/ads1299",
   "port": "ads1299_port",
   "example": "examples/main_ads1299.c",

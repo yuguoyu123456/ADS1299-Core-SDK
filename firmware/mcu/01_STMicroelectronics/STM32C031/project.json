@@ -11,7 +11,7 @@
   "sdk": "STM32CubeC0",
   "ide": "STM32CubeIDE",
   "tier": "C",
-  "status": "Template",
+  "status": "Planned",
   "validation": {
     "repository_integration": "present",
     "host_software_tests": "present",

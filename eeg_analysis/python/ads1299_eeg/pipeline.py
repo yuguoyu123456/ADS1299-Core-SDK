@@ -78,7 +78,7 @@ def basic_eeg_pipeline(
         mains_frequency=mains_frequency,
     )
     powers = bandpower(processed, fs)
-    features = extract_feature_table(processed, fs)
+    features = extract_feature_table(processed, fs, precomputed_bandpower=powers)
     return BasicPipelineResult(
         raw=raw,
         processed=np.asarray(processed),

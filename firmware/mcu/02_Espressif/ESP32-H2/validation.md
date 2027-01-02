@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **TEMPLATE / PLANNED**
+Current status: **Compiles**
 
 Present in-tree:
 - ESP32-H2-DevKitM-1 board configuration for ADS1299 wiring;
@@ -31,3 +31,5 @@ Validation boundary:
 - No ESP-IDF BUILD-VERIFIED claim is made until `idf.py build` succeeds for the documented ESP32-H2 target/reference configuration.
 - No BOARD-VERIFIED claim is made until the stated physical board + ADS1299 hardware completes probe, internal-test, input-short, 250-SPS streaming, deliberate transport back-pressure/drop accounting and clean stop/SDATAC checks.
 - No long-run, production, EMC, electrical-safety or regulatory claim is made.
+
+- Build entrypoint: `CMakeLists.txt` (ESP-IDF v5.4.4 CI verified in `.github/workflows/esp32h2-native.yml`)

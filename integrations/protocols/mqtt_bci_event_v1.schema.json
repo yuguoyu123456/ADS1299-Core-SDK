@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yuguoyu123456/ADS1299-Core-SDK/integrations/protocols/mqtt_bci_event_v1.schema.json",
+  "title": "ADS1299-Core MQTT BCI Command & Telemetry Event v1 Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "device_id",
+    "paradigm",
+    "decision",
+    "confidence",
+    "timestamp_unix_ms",
+    "safety"
+  ],
+  "properties": {
+    "schema_version": { "const": "mqtt-bci-event-v1" },
+    "device_id": { "type": "string", "minLength": 1 },
+    "paradigm": { "enum": ["ssvep", "p300", "motor_imagery", "alpha_switch", "quality_telemetry"] },
+    "decision": { "type": "string" },
+    "target_hz": { "type": ["number", "null"] },
+    "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "margin": { "type": "number", "minimum": 0.0 },
+    "lead_off_ok": { "type": "boolean" },
+    "sequence_end": { "type": "integer", "minimum": 0 },
+    "timestamp_unix_ms": { "type": "integer", "minimum": 0 },
+    "safety": {
+      "type": "object",
+      "required": ["dwell_confirmed", "cooldown_ms", "non_critical_load_only"],
+      "properties": {
+        "dwell_confirmed": { "type": "boolean" },
+        "cooldown_ms": { "type": "integer", "minimum": 0 },
+        "non_critical_load_only": { "const": true }
+      }
+    }
+  }
+}

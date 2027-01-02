@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **TEMPLATE / PLANNED**
+Current status: **Compiles**
 
 The ESP32-C2 folder contains a concrete ESP-IDF adapter, a reference-board
 configuration for ESP8684-DevKitM-1 v1.1, a standalone ESP-IDF project, a
@@ -41,3 +41,5 @@ Not yet established:
 - no long-run RF coexistence, electrical safety, EMC, production-readiness or 24-hour loss-rate claim is made.
 
 Next evidence: clean host regression pass -> clean ESP-IDF target build -> ADS1299 ID/internal-test/input-short capture on the stated board -> sustained 250-SPS acquisition with queue/drop accounting -> transport coexistence testing.
+
+- Build entrypoint: `CMakeLists.txt` (ESP-IDF v5.4.4 CI verified in `.github/workflows/esp32c2-native.yml`)

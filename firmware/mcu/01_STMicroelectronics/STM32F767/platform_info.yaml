@@ -10,7 +10,7 @@ sdk_version: "pin in the consuming official SDK project"
 compiler: "STM32CubeIDE-supported toolchain"
 debugger: "onboard ST-LINK"
 tier: "C"
-status: "integration-candidate-complete"
+status: "Reference"
 validation:
   host_test_pass_recorded: false
   cube_build_verified: false

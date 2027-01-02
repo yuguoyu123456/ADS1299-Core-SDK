@@ -9,7 +9,7 @@
   "architecture": "STM32F7 high-performance MCU; exact device characteristics remain governed by the official device documentation",
   "sdk": "STM32CubeMX + STM32CubeIDE + STM32CubeF7 HAL",
   "tier": "C",
-  "status": "integration-candidate-complete",
+  "status": "Reference",
   "core": "../../../core_driver/ads1299",
   "port": "ads1299_port",
   "example": "examples/stm32f767_beginner_demo.c",

@@ -10,6 +10,9 @@ from scipy import signal
 
 from .core import DEFAULT_EEG_BANDS, as_continuous, validate_sampling_rate
 
+# NumPy 1.24..1.26 vs NumPy 2.x trapezoidal integration compatibility
+_trapezoid = getattr(np, "trapezoid", getattr(np, "trapz", None))
+
 
 @dataclass(frozen=True)
 class BandPowerResult:
@@ -37,8 +40,8 @@ def welch_psd(
     """
     fs = validate_sampling_rate(fs)
     x, _ = as_continuous(data)
-    if np.isnan(x).any():
-        raise ValueError("welch_psd does not accept NaN values")
+    if not np.all(np.isfinite(x)):
+        raise ValueError("welch_psd does not accept NaN or Inf values")
     if nperseg is None:
         nperseg = min(x.shape[0], max(64, int(round(2.0 * fs))))
     nperseg = int(nperseg)
@@ -80,7 +83,7 @@ def integrate_psd(
     mask = (frequencies >= low) & (frequencies <= high if include_high else frequencies < high)
     if np.count_nonzero(mask) < 2:
         return np.full(psd.shape[1], np.nan, dtype=float)
-    return np.trapezoid(psd[mask], frequencies[mask], axis=0)
+    return _trapezoid(psd[mask], frequencies[mask], axis=0)
 
 
 def bandpower(
@@ -90,10 +93,13 @@ def bandpower(
     bands: Mapping[str, tuple[float, float]] | None = None,
     total_range: tuple[float, float] = (0.5, 45.0),
     nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> BandPowerResult:
     """Compute absolute and relative EEG band power using Welch PSD."""
     selected_bands = dict(DEFAULT_EEG_BANDS if bands is None else bands)
-    frequencies, psd = welch_psd(data, fs, nperseg=nperseg)
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
     total = integrate_psd(frequencies, psd, total_range[0], total_range[1], include_high=True)
 
     absolute: dict[str, np.ndarray] = {}
@@ -117,9 +123,12 @@ def dominant_frequency(
     *,
     frequency_range: tuple[float, float] = (1.0, 45.0),
     nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
     """Return the maximum-PSD frequency for each channel in a selected range."""
-    frequencies, psd = welch_psd(data, fs, nperseg=nperseg)
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
     low, high = frequency_range
     mask = (frequencies >= low) & (frequencies <= high)
     if not np.any(mask):
@@ -135,9 +144,70 @@ def alpha_peak_frequency(
     *,
     alpha_range: tuple[float, float] = (8.0, 13.0),
     nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
     """Return the strongest alpha-band frequency for each channel."""
-    return dominant_frequency(data, fs, frequency_range=alpha_range, nperseg=nperseg)
+    return dominant_frequency(
+        data, fs, frequency_range=alpha_range, nperseg=nperseg, precomputed_psd=precomputed_psd
+    )
+
+
+def individual_alpha_frequency(
+    data: np.ndarray,
+    fs: float,
+    *,
+    alpha_range: tuple[float, float] = (7.5, 13.5),
+    nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
+) -> np.ndarray:
+    """Estimate Klimesch Center-of-Gravity Individual Alpha Frequency (IAF) per channel."""
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
+    low, high = alpha_range
+    mask = (frequencies >= low) & (frequencies <= high)
+    if np.count_nonzero(mask) < 2:
+        raise ValueError("alpha_range contains too few PSD bins")
+    f_sub = frequencies[mask][:, None]
+    p_sub = np.maximum(psd[mask], 0.0)
+    denom = np.sum(p_sub, axis=0)
+    return np.divide(
+        np.sum(f_sub * p_sub, axis=0),
+        denom,
+        out=np.full(psd.shape[1], np.nan, dtype=float),
+        where=denom > 0,
+    )
+
+
+def spectral_edge_frequency(
+    data: np.ndarray,
+    fs: float,
+    *,
+    edge: float = 0.95,
+    frequency_range: tuple[float, float] = (0.5, 45.0),
+    nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
+) -> np.ndarray:
+    """Compute Spectral Edge Frequency (e.g. SEF95 for sleep/anesthesia depth) per channel."""
+    if not 0.0 < edge < 1.0:
+        raise ValueError("edge must be in (0, 1), e.g. 0.95 for SEF95")
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
+    low, high = frequency_range
+    mask = (frequencies >= low) & (frequencies <= high)
+    if np.count_nonzero(mask) < 2:
+        raise ValueError("frequency_range contains too few PSD bins")
+    f_sub = frequencies[mask]
+    p_sub = np.maximum(psd[mask], 0.0)
+    cdf = np.cumsum(p_sub, axis=0)
+    totals = cdf[-1, :]
+    out = np.full(psd.shape[1], np.nan, dtype=float)
+    for ch in range(psd.shape[1]):
+        if totals[ch] > 0:
+            norm_cdf = cdf[:, ch] / totals[ch]
+            out[ch] = float(np.interp(edge, norm_cdf, f_sub))
+    return out
 
 
 def spectral_entropy(
@@ -147,9 +217,12 @@ def spectral_entropy(
     frequency_range: tuple[float, float] = (0.5, 45.0),
     nperseg: int | None = None,
     normalize: bool = True,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
     """Compute channel-wise Shannon entropy of normalized spectral power."""
-    frequencies, psd = welch_psd(data, fs, nperseg=nperseg)
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
     low, high = frequency_range
     mask = (frequencies >= low) & (frequencies <= high)
     if np.count_nonzero(mask) < 2:
@@ -173,13 +246,12 @@ def line_noise_ratio(
     line_half_width: float = 1.0,
     reference_band: tuple[float, float] = (1.0, 45.0),
     nperseg: int | None = None,
+    precomputed_psd: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
-    """Return line-noise power divided by broadband reference power.
-
-    For a 60 Hz environment, set ``mains_frequency=60`` and ensure the sample
-    rate/reference band allow that frequency to be represented.
-    """
-    frequencies, psd = welch_psd(data, fs, nperseg=nperseg)
+    """Return line-noise power divided by broadband reference power."""
+    frequencies, psd = (
+        precomputed_psd if precomputed_psd is not None else welch_psd(data, fs, nperseg=nperseg)
+    )
     if mains_frequency >= fs / 2:
         return np.full(psd.shape[1], np.nan, dtype=float)
     line = integrate_psd(
@@ -212,7 +284,7 @@ def relative_spectrum(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return Welch PSD normalized to unit total power per channel."""
     frequencies, psd = welch_psd(data, fs, nperseg=nperseg)
-    total = np.trapezoid(psd, frequencies, axis=0)
+    total = _trapezoid(psd, frequencies, axis=0)
     normalized = np.divide(
         psd,
         total[None, :],

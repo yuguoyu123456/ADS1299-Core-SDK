@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 2,
   "rank": 115,
   "path": "01_STMicroelectronics/STM32G071",
   "vendor": "STMicroelectronics",
@@ -9,7 +9,7 @@
   "architecture": "Arm Cortex-M0+",
   "sdk": "STM32CubeG0 / STM32CubeIDE",
   "tier": "C",
-  "status": "integration-candidate-complete",
+  "status": "Reference",
   "core": "../../../core_driver/ads1299",
   "packet": "../../../common/data_packet",
   "port": "ads1299_port",

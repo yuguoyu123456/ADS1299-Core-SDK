@@ -25,6 +25,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install PlatformIO
-        run: pip install platformio
+        run: pip install "platformio==6.1.19"
       - name: Build CH32V307 reference project
         run: pio run -d firmware/mcu/12_WCH/CH32V307

@@ -9,7 +9,7 @@
   "architecture": "Confirm exact CPU/core variant in official device documentation",
   "sdk": "ESP-IDF",
   "tier": "C",
-  "status": "Planned",
+  "status": "Compiles",
   "core": "../../../core_driver/ads1299",
   "port": "ads1299_port",
   "example": "examples/main_ads1299.c",

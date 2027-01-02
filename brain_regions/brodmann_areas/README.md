@@ -1,63 +1,23 @@
 # Brodmann Areas (BA1–BA52)
 
-This subdirectory is the classical cortical cytoarchitecture learning track of ADS1299-Core-SDK.
+Machine-readable catalog: [`brodmann_areas.json`](brodmann_areas.json) · CLI query: `python3 brain_regions/brain_atlas.py --ba <1..52>`
 
-## Important scientific caution
+## Scientific Caution
 
-“Brodmann areas” are **cytoarchitectonic cortical areas**, not a perfect modern functional atlas and not a one-electrode-to-one-function lookup table. The familiar BA numbers are useful historical and educational coordinates, but functional boundaries vary across individuals and modern neuroimaging often uses newer anatomical, probabilistic and network-based atlases.
+Brodmann areas (Brodmann, 1909) are **historical cytoarchitectonic subdivisions**, not isolated functional modules and never identical to a single scalp EEG channel. Furthermore, numbers `BA12–BA16`, `BA27`, and `BA48–BA51` either originated in non-human comparative neuroanatomy, lacked human surface boundaries in Brodmann's 1909 atlas, or sit deep in insular/allocortical folds invisible to unmodeled scalp EEG.
 
-The project should therefore use Brodmann areas as one layer of interpretation, not as the only description of brain organization.
+[`brodmann_areas.json`](brodmann_areas.json) classifies all 52 entries (`BA01`–`BA52`) across four explicit **Scalp EEG Observability Tiers**:
 
-## Coverage plan
+| Tier | Meaning | Examples |
+|---|---|---|
+| `high_superficial` | Convexity gyri contributing strongly to mixed scalp EEG/ERP fields | `BA01`, `BA04` (M1), `BA06` (PMA/SMA), `BA07`, `BA09`, `BA18`, `BA19`, `BA22`, `BA39`, `BA40` |
+| `moderate_sulcal_or_medial` | Sulcal walls or interhemispheric cortex with tangential/midline dipole projection | `BA03` (central sulcus), `BA17` (calcarine V1), `BA24`/`BA32` (ACC → `FCz`), `BA41` (A1 → `Cz`/`FCz`) |
+| `deep_indirect` | Ventral, limbic, insular, or medial-temporal structures requiring SEEG or source modeling | `BA11`, `BA13`, `BA20`, `BA23`, `BA25–BA30`, `BA34–BA36`, `BA38`, `BA52` |
+| `historical_or_nonhuman` | Comparative non-human or unmapped human Brodmann numbers retained for index completeness | `BA12`, `BA14`, `BA15`, `BA16`, `BA48`, `BA49`, `BA50`, `BA51` |
 
-The long-term index is BA1 through BA52. Each area can eventually receive a dedicated page when the evidence base is checked carefully.
+## Example Query
 
-```text
-BA01 BA02 BA03 BA04 BA05 BA06 BA07 BA08 BA09 BA10
-BA11 BA12 BA13 BA14 BA15 BA16 BA17 BA18 BA19 BA20
-BA21 BA22 BA23 BA24 BA25 BA26 BA27 BA28 BA29 BA30
-BA31 BA32 BA33 BA34 BA35 BA36 BA37 BA38 BA39 BA40
-BA41 BA42 BA43 BA44 BA45 BA46 BA47 BA48 BA49 BA50
-BA51 BA52
+```bash
+python3 brain_regions/brain_atlas.py --ba 4
+python3 brain_regions/brain_atlas.py --ba 17
 ```
-
-Not every number should be treated as an equally well-defined or equally important human EEG target. Future pages must explain historical/anatomical caveats rather than forcing every BA into a simplistic functional label.
-
-## Template for each area
-
-A mature BA page should answer:
-
-1. **Where is it?** Lobe, gyrus/sulcus, medial/lateral surface, nearby areas.
-2. **What is the classical cytoarchitectonic definition?**
-3. **What are its strongest modern functional associations?**
-4. **Which major inputs/outputs or networks are relevant?**
-5. **Which EEG/ERP/BCI paradigms are commonly associated with this region?**
-6. **Can scalp EEG observe it directly?** Usually only indirectly; explain depth/orientation/volume-conduction limits.
-7. **Which 10–20 / 10–10 positions are often near the scalp projection?** Mark these as approximate, not exact.
-8. **Which experimental tasks or clinical questions commonly study it?**
-9. **What are the common interpretation mistakes?**
-10. **What evidence level supports each claim?** Classical anatomy, imaging association, lesion evidence, stimulation, intracranial evidence, etc.
-
-## High-value EEG/BCI groups to prioritize
-
-Future maintenance will likely prioritize groups that commonly appear in EEG/BCI research, for example:
-
-- primary sensorimotor cortex and premotor/SMA-related areas;
-- visual cortex and visual association cortex;
-- auditory cortex;
-- prefrontal and frontal control areas;
-- language-related frontal/temporal regions;
-- parietal attention and visuospatial regions;
-- cingulate/medial frontal areas relevant to error monitoring, attention and affect.
-
-This is a prioritization strategy, not a statement that other Brodmann areas are unimportant.
-
-## Relationship to EEG electrodes
-
-Do not write rules such as “F3 = BA9” as if they are anatomically exact. A scalp location can overlap different gyri/BAs across people, and each EEG channel reflects a spatially mixed electric field.
-
-Use [`../electrode_cortex_mapping/`](../electrode_cortex_mapping/) for evidence-backed approximate mappings and localization caveats.
-
-## Source direction
-
-Future BA-specific pages should use the original Brodmann cytoarchitectonic work as historical grounding plus modern peer-reviewed atlases, neuroimaging, stimulation, lesion and electrophysiology evidence where appropriate. Functional claims should not be copied from unsourced popular brain maps.

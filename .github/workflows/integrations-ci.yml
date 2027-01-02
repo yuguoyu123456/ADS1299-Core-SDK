@@ -27,11 +27,16 @@ jobs:
       - name: Install integration gateway dependencies
         run: pip install -r integrations/open_edge_systems/linux_gateway/requirements.txt
 
-      - name: Python syntax check
+      - name: Python syntax and reference bridge self-tests
         run: |
           python -m py_compile integrations/open_edge_systems/linux_gateway/gateway.py
           python -m py_compile pc_tools/python/packet.py
           python -m py_compile pc_tools/python/serial_reader.py
+          python integrations/smart_home_hubs/mqtt_bci_bridge.py --dry-run
+          python integrations/smart_watches/watch_summary_bridge.py --self-test
+          python integrations/smart_audio/ear_eeg_marker_bridge.py --self-test
+          python integrations/smart_glasses_xr/ssvep_frame_timing_check.py
+          python integrations/desktop_os/desktop_stream_inspector.py --simulate
 
       - name: JavaScript syntax check
         run: |

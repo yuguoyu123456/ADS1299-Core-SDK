@@ -10,8 +10,8 @@
 extern "C" {
 #endif
 
-/* Minimum recommended baud rate for 49-byte packets at 250 SPS (~122.5 kbps raw). */
-#define ADS1299_TRANSPORT_UART_MIN_BAUD 115200u
+/* Minimum valid 8N1 baud rate for 49-byte packets at 250 SPS (122.5 kbps > 115200). */
+#define ADS1299_TRANSPORT_UART_MIN_BAUD 230400u
 
 typedef struct {
     void *user;

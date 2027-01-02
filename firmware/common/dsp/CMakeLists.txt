@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(ads1299_dsp C)
+endif()
+
+if(COMMAND idf_component_register)
+    idf_component_register(SRCS "ads1299_dsp.c" INCLUDE_DIRS ".")
+else()
+    add_library(ads1299_dsp STATIC ads1299_dsp.c)
+    target_include_directories(ads1299_dsp PUBLIC "${CMAKE_CURRENT_LIST_DIR}")
+endif()

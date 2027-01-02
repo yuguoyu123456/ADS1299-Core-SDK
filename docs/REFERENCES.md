@@ -17,7 +17,7 @@ The CH32V307 reference project uses WCH device materials through the PlatformIO 
 - Community PlatformIO CH32V platform: https://github.com/Community-PIO-CH32V/platform-ch32v
 - PlatformIO packaging of the WCH NoneOS SDK: https://github.com/Community-PIO-CH32V/framework-wch-noneos-sdk
 
-The first CH32V307 project pins the PlatformIO platform repository to commit `499971abbee9d191c43132770be02fabfbf572cd` so a future upstream change cannot silently alter the build environment.
+The CH32V307 project pins the PlatformIO platform repository to commit `9dc363c2d01582d5de11ad40ad89d4c365f4f1da` so a future upstream change cannot silently alter the build environment.
 
 WCH framework source carries its own vendor licensing/usage notices. Do not copy large framework source trees into this repository unless there is a clear licensing and maintenance reason; prefer reproducible external dependencies.
 

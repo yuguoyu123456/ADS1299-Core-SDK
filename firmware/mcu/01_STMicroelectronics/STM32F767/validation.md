@@ -1,5 +1,9 @@
 # Validation
 
+Current status: **Reference**
+
+# Validation
+
 Current round status: **INTEGRATION CANDIDATE-COMPLETE**
 
 This status means the STM32F767 model folder now contains enough repository-owned integration structure to be a candidate for target build and beginner acceptance testing. It does **not** mean BUILD-VERIFIED or BOARD-VERIFIED.

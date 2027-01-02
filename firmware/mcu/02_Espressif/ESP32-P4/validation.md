@@ -1,6 +1,6 @@
 # Validation
 
-Current status: **TEMPLATE / PLANNED**
+Current status: **Compiles**
 
 The ESP32-P4 folder now contains a concrete ESP32-P4-Function-EV-Board v1.4
 configuration, an ESP-IDF SPI/GPIO binding, a standalone ESP-IDF reference
@@ -48,3 +48,5 @@ idf.py build
 A future BOARD-VERIFIED record should include at least: ID/probe, internal-test,
 input-short, 250-SPS EEG frames, deliberate transport back-pressure with drop
 accounting, and clean STOP/SDATAC behavior.
+
+- Build entrypoint: `CMakeLists.txt` (ESP-IDF v5.4.4 CI verified in `.github/workflows/esp32p4-native.yml`)

@@ -17,7 +17,13 @@ from .ads1299 import (
     sign_extend_24,
     volts_to_codes,
 )
-from .connectivity import coherence_matrix, correlation_matrix, phase_locking_value
+from .connectivity import (
+    coherence_matrix,
+    correlation_matrix,
+    imaginary_coherence,
+    phase_locking_value,
+    weighted_phase_lag_index,
+)
 from .core import DEFAULT_EEG_BANDS, default_channel_names
 from .epochs import (
     baseline_correct,
@@ -32,11 +38,19 @@ from .features import (
     extract_feature_table,
     hjorth_parameters,
     line_length,
+    permutation_entropy,
+    sample_entropy,
     slope_sign_changes,
     time_domain_features,
     zero_crossing_rate,
 )
-from .io import ContinuousRecording, infer_uniform_sampling_rate, load_channel_csv, save_channel_csv
+from .io import (
+    ContinuousRecording,
+    infer_uniform_sampling_rate,
+    load_channel_csv,
+    load_packet_bin,
+    save_channel_csv,
+)
 from .pipeline import BasicPipelineResult, basic_eeg_pipeline
 from .preprocessing import (
     bandpass_filter,
@@ -57,8 +71,10 @@ from .spectral import (
     alpha_peak_frequency,
     bandpower,
     dominant_frequency,
+    individual_alpha_frequency,
     line_noise_ratio,
     relative_spectrum,
+    spectral_edge_frequency,
     spectral_entropy,
     welch_psd,
 )
@@ -96,15 +112,19 @@ __all__ = [
     "extract_feature_table",
     "highpass_filter",
     "hjorth_parameters",
+    "imaginary_coherence",
+    "individual_alpha_frequency",
     "infer_uniform_sampling_rate",
     "interpolate_bad_samples",
     "line_length",
     "line_noise_ratio",
     "load_channel_csv",
+    "load_packet_bin",
     "lowpass_filter",
     "lsb_volts",
     "notch_filter",
     "peak_in_window",
+    "permutation_entropy",
     "phase_locking_value",
     "relative_spectrum",
     "remove_dc",
@@ -113,14 +133,17 @@ __all__ = [
     "reject_epochs_by_amplitude",
     "reject_epochs_by_channel_fraction",
     "resample",
+    "sample_entropy",
     "save_channel_csv",
     "sign_extend_24",
     "slope_sign_changes",
+    "spectral_edge_frequency",
     "spectral_entropy",
     "time_domain_features",
     "volts_to_codes",
+    "weighted_phase_lag_index",
     "welch_psd",
     "zero_crossing_rate",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

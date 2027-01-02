@@ -301,6 +301,12 @@ int main(int argc, char **argv)
 
         file_sink_t sink = { out_bin ? fopen(out_bin, "wb") : NULL, 0u };
         FILE *csv_fp = out_csv ? fopen(out_csv, "w") : NULL;
+        if ((out_bin && !sink.fp) || (out_csv && !csv_fp)) {
+            if (sink.fp) fclose(sink.fp);
+            if (csv_fp) fclose(csv_fp);
+            if (linux_open) rk3566_ads1299_linux_close(&linux_ctx);
+            return 10;
+        }
         if (csv_fp) fprintf(csv_fp, "seq,timestamp_us,ch1_uv,ch2_uv,ch3_uv,ch4_uv,ch5_uv,ch6_uv,ch7_uv,ch8_uv\n");
 
         ads1299_transport_t tr = {

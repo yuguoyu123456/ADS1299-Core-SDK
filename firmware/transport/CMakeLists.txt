@@ -1,3 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(ads1299_transport C)
+endif()
+
 set(ADS1299_TRANSPORT_SRCS
     "ads1299_transport.c"
     "uart/ads1299_transport_uart.c"

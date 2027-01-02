@@ -1,23 +1,20 @@
-<p align="center">
-  <img src="../assets/images/cartoon/05-multi-channel-64ch.jpg" alt="Scaling ADS1299 Hardware from 8 to 64 Channels" width="100%">
-</p>
+# Hardware Reference Architecture
 
-# Hardware
+Open-source analog front-end checklists, machine-readable pinouts, passive BOM templates, and multi-chip SPI timing/noise calculators for **ADS1299-Core-SDK**.
 
-This folder is the hardware entry point for ADS1299-Core systems.
+## Contents
 
-## Sections
+- [`ads1299_core_module/`](ads1299_core_module/) — Single-chip ADS1299-4/6/8 bring-up checklist, [`pinout_and_rails.json`](ads1299_core_module/pinout_and_rails.json) (keyed 2×10 host header + `VCAP1`/`VREFP` checkpoints), and [`bom_core_module.csv`](ads1299_core_module/bom_core_module.csv) (`C0G/NP0` anti-aliasing, `0.1%` protection resistors, ultra-low-leakage ESD, low-noise LDOs).
+- [`multi_ads1299/`](multi_ads1299/) — 16-, 32-, and 64-channel shared-SPI independent-`CS` scaling guide plus [`spi_timing_and_noise_calculator.py`](multi_ads1299/spi_timing_and_noise_calculator.py).
+- [`accessories/`](accessories/) — Electrodes, caps, touch-proof DIN 42802 leads, and galvanic isolation notes.
+- [`../pcb_products/`](../pcb_products/) — Frontline PCBA assembly & bench FCT SOP ([`FACTORY_BENCH_FCT_SOP.md`](../pcb_products/FACTORY_BENCH_FCT_SOP.md)), release schema, and open-hardware safety boundary.
 
-- `ads1299_core_module/` — module pinout, power, analog input, reference, BIAS and board-level validation.
-- `multi_ads1299/` — 16/32/64-channel systems using the project-default multi-device SPI architecture with independent chip-select control.
-- `accessories/` — electrode adapters, isolation, backplanes and related hardware.
+## Quick Hardware Budget Calculation
 
-## Recommended order
+```bash
+# Single 8-channel module @ 250 SPS, Gain=24
+python3 hardware/multi_ads1299/spi_timing_and_noise_calculator.py --devices 1 --sps 250
 
-1. Bring up one ADS1299 first.
-2. Verify ID, internal test and input-short noise.
-3. Scale to 2 devices, then 4, then 8.
-4. Use shared SCLK/MOSI/MISO with one CS per ADS1299 as the normal multi-device architecture.
-5. Validate common clock / START synchronization and per-device DRDY behavior before declaring 32/64-channel support.
-
-Electrical limits and timing must always be checked against the current Texas Instruments ADS1299 datasheet.
+# 64-channel (8x ADS1299) high-density cap @ 1000 SPS
+python3 hardware/multi_ads1299/spi_timing_and_noise_calculator.py --devices 8 --sps 1000
+```

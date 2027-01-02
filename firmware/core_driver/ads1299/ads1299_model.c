@@ -123,9 +123,6 @@ int ads1299_sanitize_register_write(uint8_t address,
 }
 
 /* ===== field model ===== */
-#include "ads1299_model.h"
-
-#include <stddef.h>
 
 #define FIELD(id_, name_, reg_, mask_, shift_, reset_, wr_, rel_, vmask_, valid_) \
     { (id_), (name_), (reg_), (mask_), (shift_), (reset_), \
@@ -268,9 +265,6 @@ int ads1299_field_encode(ads1299_field_id_t field,
 }
 
 /* ===== semantics ===== */
-#include "ads1299_model.h"
-
-#include <stddef.h>
 
 static int context_has(const ads1299_semantic_context_t *context, uint8_t mask) {
     return context && (context->valid_mask & mask) == mask;

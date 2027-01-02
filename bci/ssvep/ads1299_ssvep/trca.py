@@ -1,4 +1,4 @@
-"""Calibration-based Task-Related Component Analysis (TRCA) for SSVEP."""
+"""Calibration-based Task-Related Component Analysis (TRCA & Ensemble eTRCA) for SSVEP."""
 
 from __future__ import annotations
 
@@ -22,25 +22,15 @@ def _validate_epochs(epochs: np.ndarray) -> np.ndarray:
 
 
 def trca_spatial_filter(epochs: np.ndarray, *, ridge: float = 1e-6) -> np.ndarray:
-    """Estimate the leading TRCA spatial filter for same-class trials.
-
-    The generalized eigenproblem maximizes reproducible inter-trial covariance
-    relative to total within-trial covariance. A trace-scaled diagonal ridge
-    makes the denominator well-conditioned for short calibration sets.
-    """
+    """Estimate the leading TRCA spatial filter in O(N_trials) vectorized time."""
     trials = _validate_epochs(epochs)
     centered = signal.detrend(trials, axis=1, type="constant")
-    n_trials, _, n_channels = centered.shape
+    _, _, n_channels = centered.shape
 
-    q = np.zeros((n_channels, n_channels), dtype=float)
-    s = np.zeros_like(q)
-    for i in range(n_trials):
-        xi = centered[i]
-        q += xi.T @ xi
-        for j in range(i + 1, n_trials):
-            xj = centered[j]
-            cross = xi.T @ xj
-            s += cross + cross.T
+    # Vectorized identity: sum_{i != j} X_i^T X_j = (sum_i X_i)^T (sum_i X_i) - sum_i (X_i^T X_i)
+    q = np.einsum("ntc,ntd->cd", centered, centered)
+    sum_x = np.sum(centered, axis=0)
+    s = sum_x.T @ sum_x - q
 
     ridge = float(ridge)
     if not np.isfinite(ridge) or ridge <= 0:
@@ -55,22 +45,21 @@ def trca_spatial_filter(epochs: np.ndarray, *, ridge: float = 1e-6) -> np.ndarra
     return w / norm
 
 
-def _corr(a: np.ndarray, b: np.ndarray) -> float:
-    a = np.asarray(a, dtype=float).ravel()
-    b = np.asarray(b, dtype=float).ravel()
-    n = min(len(a), len(b))
-    if n < 4:
+def _corr_matrix(a: np.ndarray, b: np.ndarray) -> float:
+    a_flat = np.asarray(a, dtype=float).ravel()
+    b_flat = np.asarray(b, dtype=float).ravel()
+    if len(a_flat) < 4:
         raise ValueError("too few samples for correlation")
-    a = a[:n] - np.mean(a[:n])
-    b = b[:n] - np.mean(b[:n])
-    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    a_c = a_flat - np.mean(a_flat)
+    b_c = b_flat - np.mean(b_flat)
+    denom = np.linalg.norm(a_c) * np.linalg.norm(b_c)
     if denom <= np.finfo(float).eps:
         return 0.0
-    return float(np.clip((a @ b) / denom, -1.0, 1.0))
+    return float(np.clip((a_c @ b_c) / denom, -1.0, 1.0))
 
 
 class TRCAClassifier:
-    """Supervised SSVEP classifier using class-specific TRCA templates."""
+    """Supervised SSVEP classifier supporting standard TRCA and Ensemble TRCA (eTRCA)."""
 
     def __init__(
         self,
@@ -79,15 +68,18 @@ class TRCAClassifier:
         ridge: float = 1e-6,
         min_score: float | None = None,
         min_margin: float | None = None,
-        absolute_correlation: bool = True,
+        absolute_correlation: bool = False,
+        ensemble: bool = False,
     ) -> None:
         self.fs = validate_fs(fs)
         self.ridge = float(ridge)
         self.min_score = min_score
         self.min_margin = min_margin
         self.absolute_correlation = bool(absolute_correlation)
+        self.ensemble = bool(ensemble)
         self.classes_: tuple[float, ...] | None = None
         self.filters_: dict[float, np.ndarray] = {}
+        self.ensemble_matrix_: np.ndarray | None = None
         self.templates_: dict[float, np.ndarray] = {}
 
     def fit(self, epochs: np.ndarray, labels: Sequence[float]) -> "TRCAClassifier":
@@ -107,10 +99,16 @@ class TRCAClassifier:
         templates: dict[float, np.ndarray] = {}
         for cls in classes:
             trials = _validate_epochs(x[y == cls])
-            filters[cls] = trca_spatial_filter(trials, ridge=self.ridge)
-            templates[cls] = np.mean(trials, axis=0)
+            w = trca_spatial_filter(trials, ridge=self.ridge)
+            tpl = signal.detrend(np.mean(trials, axis=0), axis=0, type="constant")
+            # Canonicalize spatial filter sign so average trial projection is positively aligned
+            if np.mean([np.dot(signal.detrend(tr, axis=0, type="constant") @ w, tpl @ w) for tr in trials]) < 0:
+                w = -w
+            filters[cls] = w
+            templates[cls] = tpl
         self.classes_ = classes
         self.filters_ = filters
+        self.ensemble_matrix_ = np.column_stack([filters[c] for c in classes])
         self.templates_ = templates
         return self
 
@@ -124,14 +122,15 @@ class TRCAClassifier:
         scores: dict[float, float] = {}
         assert self.classes_ is not None
         for cls in self.classes_:
-            w = self.filters_[cls]
             template = self.templates_[cls]
             n = min(len(x), len(template))
             if x.shape[1] != template.shape[1]:
                 raise ValueError("EEG channel count differs from TRCA calibration data")
-            projected_x = signal.detrend(x[:n], axis=0, type="constant") @ w
-            projected_template = signal.detrend(template[:n], axis=0, type="constant") @ w
-            score = _corr(projected_x, projected_template)
+            x_det = signal.detrend(x[:n], axis=0, type="constant")
+            t_det = signal.detrend(template[:n], axis=0, type="constant")
+            proj_basis = self.ensemble_matrix_ if self.ensemble else self.filters_[cls]
+            assert proj_basis is not None
+            score = _corr_matrix(x_det @ proj_basis, t_det @ proj_basis)
             if self.absolute_correlation:
                 score = abs(score)
             scores[cls] = float(score)
@@ -142,4 +141,26 @@ class TRCAClassifier:
             self.score_window(eeg),
             min_score=self.min_score,
             min_margin=self.min_margin,
+        )
+
+
+class EnsembleTRCAClassifier(TRCAClassifier):
+    """Convenience subclass enabling Nakanishi et al. (2018) Ensemble TRCA (eTRCA)."""
+
+    def __init__(
+        self,
+        fs: float,
+        *,
+        ridge: float = 1e-6,
+        min_score: float | None = None,
+        min_margin: float | None = None,
+        absolute_correlation: bool = False,
+    ) -> None:
+        super().__init__(
+            fs,
+            ridge=ridge,
+            min_score=min_score,
+            min_margin=min_margin,
+            absolute_correlation=absolute_correlation,
+            ensemble=True,
         )
